@@ -2,7 +2,7 @@
 
 Each release names the version of terminu design (tdp) it follows.
 
-## Unreleased
+## v0.4.0-beta.1 — tdp v1.3.9
 
 - tetru fits a terminal 29 rows high: 42 × 29. The well is 22 rows deep, not 24; a game kept going by v0.3.2 or
   before goes on with its top two rows cut. The clears are out of INFO, on one line over the well, each a bar of four
