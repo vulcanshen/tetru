@@ -5,7 +5,7 @@ tasks:
   - id: 1
     spec: 75
     request: '一個直的空間玩遊戲，右邊是接下來的方塊；排行不在遊戲旁邊，改成另一個分頁：[T]etru、[R]ank、[S]ettings；遊戲的右邊由上而下是 Next 1、Next 2，最下面一個 panel 分上下兩段，上面 Level、Lines、Score、下面操作方式（不叫 Manual）；終端機窄的時候，排行優先收掉；遊戲太小，GAME 的 panel 就是遊戲，不要遊戲自己的外框，縮小上下；空間要用滿，遊戲區域不能這麼小。後來（使用者 2026-12-17）：MacBook 上 tmux 的 pane 高度不夠；Single、Double、Triple、Quad 換成圖示配數量，橫著放在 PLAYGROUND 上方，一列就好，不動場地的高；Level、Lines、Score 一樣在右邊說明欄；窄版也加。又後來（使用者 2026-12-17）：這樣還是打不開，那只能降低 playground 的高度了'
-    tdp: [tdp terms.2, tdp terms.3, tdp screen.1, tdp screen.2, tdp screen.3, tdp screen.5, tdp screen.7, tdp M4, tdp L1, tdp L2, tdp L3, tdp L4, tdp E5, tdp panel.1, tdp panel.4, tdp K1, tdp K2, tdp P5, tdp screen.4, tdp K12, tdp panel.16, tdp panel.17, tdp screen.9, tdp E2, tdp E3]
+    tdp: [tdp terms.2, tdp terms.3, tdp screen.1, tdp screen.2, tdp screen.3, tdp screen.5, tdp screen.7, tdp M4, tdp L1, tdp L2, tdp L3, tdp L4, tdp E5, tdp panel.1, tdp panel.4, tdp K1, tdp K2, tdp P5, tdp screen.4, tdp K12, tdp panel.16, tdp panel.17, tdp screen.9, tdp E2, tdp E3, tdp toast, tdp note.7]
     remark:
       - |
         Tetru 畫面 60×31（使用者 2026-12-17 看過這張圖：照這張圖做；之後場地降成 22 列，最低的高是 29 列，圖裡的場地少兩列就是 60×29。之前：2026-11-11 分頁、右邊 Next 1、Next 2、INFO；2026-11-12 INFO 與按鍵拆開；2026-11-16 NEXT 只看下一個方塊；2026-12-17 一次消幾行的次數換成圖示、搬到 PLAYGROUND 的第一列，右邊三塊改成說明牌，task 14、15）：
@@ -55,7 +55,7 @@ tasks:
     tdp: [tdp P5, tdp P4, tdp F1, tdp F8, tdp screen.5, tdp panel.16, tdp E5, tdp panel.17]
     remark:
       - '照 locku 的 tetromino 螢幕保護（internal/saver/tetromino.go）：一個像素是 locku 的方塊 icon（nf-fa-square），2 欄 × 1 列；一格方塊一個像素；場地 12×22（task 3），空的地方畫 locku 的底；只看下一個方塊，放在一格：寬 6、高 4 像素的底（使用者 2026-11-16：NEXT 只看一個；2026-11-11 問過是高 4 寬 6），一個方塊一個像素、置中；放不正中時（三格寬的放在六格裡、一列高的長條放在四列裡）偏左、偏上。中間有一版是一格高 5、上下各放一個（Next 1、Next 2 合成一個），使用者看了改成只看一個'
-      - '放大：PLAYGROUND 裡放得下兩倍時（48 欄，次數那一列加 48 列，task 1），場地與那一格一起把一個像素畫成 2×2（4 欄 × 2 列），照 locku 的 fitScene；NEXT 的說明牌跟著變寬、變高'
+      - '放大：PLAYGROUND 裡放得下兩倍時（48 欄，次數那兩列加 44 列，task 1），場地與那一格一起把一個像素畫成 2×2（4 欄 × 2 列），照 locku 的 fitScene；NEXT 的說明牌跟著變寬、變高'
       - '場地與接下來的方塊都沒有自己的灰框（使用者 2026-11-11：GAME 的 panel 就是遊戲本身，GAME 就是現在的 PLAYGROUND；panel 的框就是它的框）；NEXT 的框是說明牌的框（task 15），格子本身沒有框'
       - 'PLAYGROUND 畫場地，NEXT 說明牌畫一格（6×4 像素），放下一個方塊；場地置中在 PLAYGROUND 裡次數那一列下面（task 1），那一格置中在說明牌裡。接下來的方塊只看一個（使用者 2026-11-16；第一版是四個，2026-11-11 起是兩個，NEXT 1、NEXT 2 各一格）'
       - '窄寬時（tdp screen.5 的寬）只畫 PLAYGROUND（task 1），PLAYGROUND 把那一格畫在場地右邊、隔一個像素，沒有框；玩的時候照樣看得到接下來的方塊'
@@ -64,7 +64,7 @@ tasks:
   - id: 3
     spec: 75
     request: '真的可以玩的落塊消行遊戲；10 關，關卡指的是速度：到第 10 關之後不再加速，一直玩到遊戲結束或玩家離開。後來（使用者 2026-11-13）：改成 20 行一關，關卡開放到 15。再後來（使用者 2026-11-13）：原本第 10 關的速度換到第 15 關，中間關卡速度提升的差距變小。又後來（使用者 2026-11-14）：每一關幾行放到 Settings 裡面，預設 10 行，讓使用者自己設定。再後來（使用者 2026-12-17）：終端機 29 列放不下，只能降低 playground 的高度'
-    tdp: [tdp P5, tdp panel.12, tdp radio, tdp E2, tdp E3, tdp note.7, tdp F5, tdp note.6]
+    tdp: [tdp P5, tdp panel.12, tdp radio, tdp E2, tdp E3, tdp note.7, tdp F5, tdp note.6, tdp toast]
     remark:
       - '遊戲規則是功能邏輯，app 可以自行決定（tdp P5）'
       - '場地 12 格寬、22 格高（使用者 2026-12-17：只能降低 playground 的高度，看過 60×29 的圖說試試看；22 是寬版與窄版都放得進 29 列的最高：窄版場地上面有兩列。原本 2026-11-11 是 12×24：寬高固定，比標準的 10×20 加大一點，寬高比 1:2）'
@@ -132,7 +132,7 @@ tasks:
   - id: 7
     spec: 74
     request: '分數記在 data 目錄，每一筆記時間、姓名、分數；玩家中途離開也算分數，記離開當下的分數；後來（使用者 2026-11-12）：中途離開時 app 自動存檔、不問，下次進來接著玩，不想繼續就 restart。再後來（使用者 2026-11-16）：Rank 要顯示每一筆的總 Line 數和一次消 1、2、3、4 個 Line 的次數'
-    tdp: [tdp E2, tdp E3, tdp P5, tdp F5, tdp note.7, tdp note.6]
+    tdp: [tdp E2, tdp E3, tdp P5, tdp F5, tdp note.7, tdp note.6, tdp toast]
     remark:
       - '刪了就找不回來的紀錄是資料（tdp E3）：~/.tetru/scores.yaml，TETRU__DATA 覆寫（tdp E2）；檔案格式 app 可以自行決定（tdp P5）'
       - '格式：scores 底下一筆一個 {time, name, score, lines, clears}；time 是 RFC 3339，照記下的順序附在最後；lines 是那一局消的總行數，clears 是一次消 1、2、3、4 行各幾次，寫成一行 [61, 28, 11, 15]（使用者 2026-11-16：Rank 要顯示，task 8）。v0.3.1 以前記的沒有 lines 與 clears，讀得回來、當作不知道（Rank 寫 -）；接著玩的一局是 v0.3.1 以前存的（task 16）時 clears 不知道，記下時只寫 lines。lines 是負的、clears 不是四個或有負的：用不了的值（tdp E3）：那一筆的 lines 或 clears 當作不知道；time、name、score 解不出來的那一筆拿掉；scores 不是清單時當作沒有紀錄。先用 KeepAside 備份 scores.yaml，成功了才重寫，跳 Warning toast，每一個記 WARN；備份做不出來就不重寫、跳 Error toast，這一次照樣用（task 13 的做法）'
@@ -204,7 +204,7 @@ tasks:
   - id: 13
     spec: 74
     request: '除了 Space 是暫停並打開 Space menu，其他的鍵都在 Settings 裡讓使用者自己設定。後來（使用者 2026-11-13）：Setting 不需要拆兩個 panel 去作設定，同一個 panel 分成兩個 section 就好。再後來（使用者 2026-11-16）：Space 也給玩家選，預設不變；Settings 每一列都可以選 Space（使用者想要的是 Space 落到底），選了按 Enter 後跳警告，或者 tgo 有沒有辦法在那個選項上就提示警告'
-    tdp: [tdp panel.12, tdp select, tdp popup.7, tdp toast, tdp E2, tdp E3, tdp F5, tdp note.7, tdp K1, tdp K11, tdp K12, tdp P5, tdp M5, tdp popup.1, tdp screen.2, tdp K6, tdp panel.11, tdp note.6]
+    tdp: [tdp panel.12, tdp select, tdp popup.7, tdp toast, tdp E2, tdp E3, tdp F5, tdp note.7, tdp K1, tdp K11, tdp K12, tdp P5, tdp M5, tdp popup.1, tdp screen.2, tdp K6, tdp panel.11, tdp note.6, tdp K13]
     remark:
       - note: 'Space 給玩家選：tdp v1.2.10 的 K11 寫明模式裡 Space 打開模式的 Space menu（表、app 自己的模式「裡面照樣要守的」），使用者設定的鍵不能是 Space（「Space、?、!、Esc、q、Ctrl-C、Tab 與數字鍵照上表，不能改」，這句是使用者 2026-11-13 經 tetru 定的）。使用者 2026-11-15 想讓 Space 落到底，也說跟「不知道就按 Space」違背；2026-11-16 定了方向：預設不變，玩家在 Settings 選了才換，每一列都能選，選了跳警告。送給本機的 terminu session（使用者：直接溝通不發 issue），提了 A（預設不變、玩家選了之後模式裡沒有 Space menu，? 與 footer 照樣揭露，Esc 之後 Space 開 panel 的 menu；理由是 K11 放行改 Enter 的「使用者自己選的鍵不會這樣」與 K10 的 PTY），B（預設就是動作），C（不放行），並問 select 的選項能不能帶說明好提示警告（tgo Select.Options 是 []string），不然用 Warning toast。會動到 task 4（footer 的 Space:menu）、task 5（Gaming 的 Space menu）。回覆（2026-11-16，terminu 轉達）：使用者選 A，預設照舊、app 不能把動作設成預設；放了之後模式沒有 Space menu，原本只在 menu 的鍵都要在 60 欄的 footer（放不下就不能提供 Space），footer 寫 Space:<動作>，Space 已經有動作時再選跳 Warning；警告也選 A：select 不改，選定 Space 後跳 Warning toast（字由 app 決定）。tdp 的 K5、K11、screen.2、menu.4 已改（新增 K11-27，K11-1/14/15/20/25 加例外），還沒定版；terminu-go v1.2.11 的模式先攔 Space 開 menu、footer 一律寫 Space:menu，要等 terminu-go 改。tdp v1.2.11、terminu-go v1.2.12 發版（2026-11-16，terminu 轉達），照它做了：見下面「列出的鍵」、task 4 的 footer、task 5 的 Space menu。使用者選的「每一列都可以選 Space」只做到旋轉與落到底：移動放到 Space 時 60 欄的 footer 放不下 r:restart（task 4），tdp 寫明放不下就不能提供'
         issue: 本機 terminu session 2026-11-16
@@ -219,6 +219,7 @@ tasks:
       - '讀得進來、只是有用不了的值（tdp E3-28～32、E3-37）：一個鍵不能用（不是能選的鍵、移動是 Space）就換成那個動作的預設；兩個動作同一個鍵，不是預設的那個換回預設，換到不撞為止；keys 不是 mapping 就整組用預設；hint 不是 true 或 false 是 true（task 17）；lines_per_level 不是五個之一是 10（task 3）。先用 terminu.KeepAside 備份成 config.yaml.bak，成功了只把那幾個值改成預設、重寫，跳一個 Warning toast（N values in config.yaml did not fit），App Log 每一個記一筆 WARN（是什麼、換成什麼）；備份做不出來就不重寫、跳 Error toast 說原因，這一次用預設，WARN 照記（terminu.MisfitNotice、App.Notify）'
       - '設定檔裡 tetru 不讀的 key（例：theme）不是用不了的值：不備份、不跳 toast，寫回時留著，每次啟動在 App Log 記一筆 INFO：Not read: <key> in ~/.config/tetru/config.yaml; delete it if you don''t need it（tdp E3-38）；keys 底下不認得的寫成 keys.<名字>'
       - '改了馬上生效：Gaming 的鍵、footer、? 與 INFO 寫的都是現在的鍵'
+      - '選項裡有 x 與 i（a 到 z，只拿掉 q、r）：K13 把 x、X 留給永久拿掉東西的動作、i 留給附註，管的是 app 自己定的熱鍵；玩家自己選 Gaming 的哪個鍵，是 K11 放行的「能選哪些鍵，app 可以自行決定」，放行旁邊列的要守的規定裡沒有 K13（tdp P5：範圍內還要守的寫在放行旁邊；review 2026-12-17）。預設的鍵沒有 x、i'
       - 'Gaming 的 Space menu 不列玩的鍵（task 5；tdp v1.2.4 K11：app 自己的模式的 Space menu 列什麼由 app 決定）；改了鍵之後，? 與提示（footer、KEYS）寫現在的鍵（tdp K11-14）'
       - note: 'tdp v1.2.6 的 K11 表加了 Enter 這一列（Enter 是 core key，使用者選的鍵不能是 core key、core key 不給使用者改）：Settings 可以選 Enter、Drop 能離開 Enter 不合 v1.2.6；Drop 改成字母後 60 欄的 footer 放不下它（K11-20）；Move left、Move right、Down a row 能不能改到 h、l、j 以外的字母，tdp 沒寫（K11 的移動照 K12、K11-20 的移動鍵）。2026-11-12 review 判不合，回報 tdp #14（使用者 2026-11-11：有衝突就發 terminu issue 吧）。暫時照現在的做法，等回覆；合 v1.2.6 的暫時做法是 Drop 固定 Enter、移動固定 h、l、j，會拿掉使用者要的改鍵，先不做。回覆（2026-11-13，terminu 轉達）：使用者選 A，tdp 本機 0c785d0 改了 K11、K12（新增 K11-25，改 K11-20、K12-19），還沒發版：app 自己的模式裡 Enter 與移動鍵也可以讓使用者改，移動改到的鍵還是移動鍵，空出來的字母可以給別的動作，方向鍵與 PgUp|PgDn 照預設。tetru 照它把方向鍵改成照預設（task 4），footer 把兩個旋轉合成 d|k:rotate（task 4）。tdp v1.2.7 發版（K11、K12；K11-25 新增，K11-14、K11-20、K12-19 改），也收了 tetru 回的四點（方向鍵照模式的預設、Enter 放什麼都算 core key、選不到的鍵不用查、單獨的 g）；升到 tgo v1.2.8，TODO(tdp #14) 拿掉。v1.2.7 的 review（2026-11-13）判 task 4、5、13 tdp 不清楚：字母改走以後照預設作用的方向鍵與 PgUp|PgDn 哪裡都沒寫；使用者選 B（寫在 ? 那個動作的那一列，用 | 接在使用者選的鍵後面，例 a|←），條文在 tdp 本機、還沒發版。tetru 照它寫了移動（a|←、g|↓）；兩個旋轉合成一列 d|k rotate，左旋改走時接上 PgDn 會讀成 Enter|PgDn|k 三個鍵，等 tdp 與 tgo 怎麼寫。tdp v1.2.8 定案（K11、K12、M5，M5-31 新增）：一項裡的 | 只用一種意思，一對要接上做同一件事的鍵就拆成兩項；tgo v1.2.9 加 ModeKey.Ref，旋轉在 ? 分兩列（task 4）；升到 tgo v1.2.9，TODO(tdp #14) 拿掉'
         issue: tdp #14
@@ -246,7 +247,7 @@ tasks:
   - id: 16
     spec: 75
     request: '把當前分數和 panel 1 已經落地的格子位置存起來；重新啟動後接著玩，地上的格子直接是白色，不用分色（使用者 2026-11-11；後來 2026-11-13：save 同時儲存方塊顏色，重新進來的時候原本方塊顏色要能夠還原）；這一局先不記排行，下次開 tetru 接著玩，讀回來就刪掉存檔（使用者選的）。save 和 quit 要分開：不需要作 save 給使用者操作，save 是 app 的背景行為；要 quit 的時候正在遊戲，app 自動存檔，也不用問，下次進來使用者不想繼續直接 restart 就好（使用者 2026-11-12）'
-    tdp: [tdp E3, tdp E2, tdp P5, tdp F6, tdp K9, tdp note, tdp note.7, tdp M4, tdp K11, tdp F5]
+    tdp: [tdp E3, tdp E2, tdp P5, tdp F6, tdp K9, tdp note, tdp note.7, tdp M4, tdp K11, tdp F5, tdp toast]
     remark:
       - '存在 app 自己的資料（tdp E3）：TETRU__DATA 或 ~/.tetru 的 game.yaml，跟 scores.yaml 放一起；lines_per_level（這一局的一關幾行，task 3：一局照它開局時的）、level、lines、score、clears（一次消 1、2、3、4 行各幾次，task 14；寫成一行 [9, 4, 2, 3]）與 stack：22 列字串，一列 12 個字，由上往下；一格是它那個方塊的字母（I O T S Z J L，使用者 2026-11-13：顏色要能還原），. 沒有。# 是不知道哪個方塊的格子：v0.1.0 存的檔只記了有沒有（那時使用者 2026-11-11：不用分色），讀得回來、畫成白色。沒有 lines_per_level 的檔（v0.2.0 以前存的）照 20 行一關接著玩：v0.2.0 是 20 行（v0.1.0 的 10 行，v0.2.0 已經照 20 行接，不再分）。沒有 clears 的檔（v0.3.1 以前存的）照樣接著玩，次數當作不知道（task 14），再存時也不寫 clears。場地還是 24 列時存的（v0.3.2 以前）stack 有 24 列：切掉最上面兩列接著玩（使用者 2026-12-17 問過選的），那兩列有方塊時每一列算一個用不了的值（tdp E3，那一列拿掉），照下面先備份再重寫、跳 Warning toast。只有一局'
       - '存的是落地的格子（使用者 2026-11-11：panel 1 已經落地的格子）：正在掉的方塊、接下來的方塊不存。消行動畫還沒做完時存，存的是做完之後的樣子'
@@ -260,7 +261,7 @@ tasks:
   - id: 17
     spec: 74
     request: '「提示」功能：第 5 關以下都有，第 6 關開始消失；方塊落下的樣子：背景的黑格子會變成落下的樣子，用淺一點的灰色呈現，就是使用者如果在這個點按下 Enter，會落地成怎樣的樣子的提示（使用者 2026-11-12）。後來：改成 Settings 裡面的一個開關的項目，預設打開；打開的時候就都會有，不再是第五關前自己有（使用者 2026-11-13）'
-    tdp: [tdp P5, tdp panel.16, tdp panel.12, tdp checkbox, tdp E2, tdp E3, tdp note.7, tdp F5, tdp note.6]
+    tdp: [tdp P5, tdp panel.16, tdp panel.12, tdp checkbox, tdp E2, tdp E3, tdp note.7, tdp F5, tdp note.6, tdp toast]
     remark:
       - '場地裡的格子畫什麼、什麼顏色是遊戲的內容與內容本身的顏色，app 可以自行決定（tdp P5）'
       - '畫法：正在掉的方塊按快速落下（預設 Enter，task 13 可以改鍵）會落定的那四格，在場地的底上用 Overlay0 #6c7086 畫同一個方塊 icon（nf-fa-square）：比底的 Surface0 #313244 亮，比結束灰幕的 Overlay1 #7f849c 暗一點（使用者 2026-11-12：原本的 Surface2 #585b70 再淡一點，用 Overlay0），也不是任何一種方塊的顏色；正在掉的方塊蓋在它上面，已經落到那裡時就看不到'

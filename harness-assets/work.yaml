@@ -29,7 +29,7 @@ tasks:
       方塊的顏色：I #89dceb、O #f9e2af、T #cba6f7、S #a6e3a1、Z #f38ba8、J #89b4fa、L #fab387
       PLAYGROUND 畫場地（左邊 12 像素），置中在次數那一列下面（task 1）；NEXT 說明牌（ui sign，tgo Body）裡畫那一格（右邊 6 像素、4 像素高），置中（task 15）
       窄寬（42–59 欄）時 PLAYGROUND 畫整張圖，場地右邊隔一個像素是那一格，沒有框
-      PLAYGROUND 的 body 放得下 48 欄、次數那兩列加 48 列時（ui scale；screenLayout 照放大時的說明牌 26 欄算），場地與那一格一起把一個像素畫成 2×2，NEXT 說明牌跟著變寬、變高（放不下兩倍時畫一倍）；不然都不放大
+      PLAYGROUND 的 body 放得下 48 欄、次數那兩列加 44 列時（ui scale；screenLayout 照放大時的說明牌 26 欄算），場地與那一格一起把一個像素畫成 2×2，NEXT 說明牌跟著變寬、變高（放不下兩倍時畫一倍）；不然都不放大
       還沒玩過時畫空的場地與空的那一格
       顏色用 tgo 的 Fg 上色；被 popup 蓋住時由 tgo 淡化（PLAYGROUND 是唯一拿得到 focus 的 panel，一直有 focus）
     test: [TestPictureIsLockus, TestTetruScreen, TestNarrowDrawsPlaygroundAlone, TestPictureGrowsTwiceOnALargeTerminal, TestPopupsOverTheGameAtEveryWidth]
