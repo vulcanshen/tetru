@@ -15,24 +15,25 @@ import (
 // 2026-11-11): a pixel is a square glyph two columns wide and a row high, a
 // block a pixel; the ground lit too, in surface0, as locku's board is; the
 // piece to come a box of ground. The field has no frame of its own:
-// PLAYGROUND's is it (user, 2026-11-11: the panel is the game). PLAYGROUND is the only
-// panel (user, 2026-11-11: NEXT 1, NEXT 2 and INFO with no [N], never
-// focused): at its right are boxes of its own, framed as content is
-// (tdp F1: a frame a panel's content draws is content, how it is drawn
-// the app's), Next, INFO and KEYS (user, 2026-11-11: at the right);
-// narrow, PLAYGROUND draws the box with no frame, a pixel from the field,
-// and no INFO.
+// PLAYGROUND's is it (user, 2026-11-11: the panel is the game). Over the
+// field, a line apart, the clears (user, 2026-12-17: out of INFO, over the
+// field, a row). At its right are the signs, NEXT, INFO and KEYS (user,
+// 2026-11-11: at the right, never focused; tdp panel.17); narrow,
+// PLAYGROUND alone (tdp screen.5) draws the box beside the field, a pixel
+// from it, and the level, the rows and the score under the clears.
 // The box is 6 pixels wide and 4 high, the next piece in it alone (user,
-// 2026-11-16: one piece to come seen, so INFO has room for the clears;
-// 2026-11-11: 4 × 6, after 5 × 5).
+// 2026-11-16: one piece to come seen; 2026-11-11: 4 × 6, after 5 × 5).
 const (
 	boxW, boxH = 6, 4
-	// fieldW and sceneH are the field; queueX is where the column of boxes
-	// starts beside it; sceneW is the two side by side, in pixels.
+	// fieldW and sceneH are the field; queueX is where the box starts
+	// beside it; sceneW is the two side by side, in pixels.
 	fieldW = game.Cols
 	sceneH = game.Rows
 	queueX = fieldW + 1
 	sceneW = queueX + boxW
+	// headH are the lines over the field: the clears, then a line (narrow,
+	// the level, the rows and the score).
+	headH = 2
 )
 
 // pixelGlyph is a pixel: nf-fa-square, as locku's.
@@ -81,9 +82,9 @@ var inks = []terminu.Color{
 	terminu.Hex("#f2b753"), terminu.Hex("#715e49"), terminu.Hex("#92754c"), terminu.Hex("#b28b4e"),
 }
 
-// field is the PLAYGROUND panel's body: the field of t's game and, at its right,
-// the boxes of the piece to come and INFO; narrow, the level, the rows and
-// the score over the field and the box beside it.
+// field is the PLAYGROUND panel's body: the clears and the field of t's
+// game; narrow, the level, the rows and the score under the clears, and the
+// box beside the field.
 type field struct{ t *Tetru }
 
 // scene is the picture, a pixel an ink.
@@ -171,31 +172,27 @@ func preview(s *scene, p, x, y int) {
 	}
 }
 
-// Draw is the field in the middle of the left of w × h cells, the level
-// big at its sides where there is room (sides), and the column of boxes
-// at the right, at the scale split gives (user, 2026-11-11: the field
-// alone, the level, the rows and the score in INFO); narrow, the level,
-// the rows and the score over the field and the box beside it.
+// Draw is the clears over the field, a line apart, in the middle of w × h
+// cells, the level big at the field's sides where there is room (sides),
+// at the scale scale gives; narrow, the level, the rows and the score
+// under the clears, and the box beside the field.
 func (f *field) Draw(w, h int, focused bool) []string {
 	t := f.t
 	sc := picture(t.g, t.hint)
 	if t.narrow() {
-		head := append(t.statsRows(), "")
-		cols := 2 * sceneW
-		for _, r := range head {
-			cols = max(cols, terminu.Width(r))
-		}
-		lines := append(head, pixels(&sc, 0, sceneW, 0, sceneH, 1)...)
-		out := middle(lines, cols, w, h)
+		head := []string{t.clearsRow(), t.statsRow()}
+		lines := pixels(&sc, 0, sceneW, 0, sceneH, 1)
+		out, top := headed(head, lines, 2*sceneW, w, h)
 		// The box is right of the field: nothing goes out that way.
-		clearRows(out, t.g, &sc, w, 1, sceneW, max(0, (w-cols)/2), max(0, (h-len(lines))/2)+len(head), 0, sides{})
+		clearRows(out, t.g, &sc, w, 1, sceneW, max(0, (w-2*sceneW)/2), top, 0, sides{})
 		return out
 	}
-	fw, cw, k := split(w, h)
+	k := scale(w, h)
+	t.k = k
 	lines := pixels(&sc, 0, fieldW, 0, sceneH, k)
-	out := middle(lines, 2*fieldW*k, fw, h)
-	left := max(0, (fw-2*fieldW*k)/2)
-	top, right := max(0, (h-len(lines))/2), (fw-left-2*fieldW*k)/2
+	out, top := headed([]string{t.clearsRow(), ""}, lines, 2*fieldW*k, w, h)
+	left := max(0, (w-2*fieldW*k)/2)
+	right := (w - left - 2*fieldW*k) / 2
 	sd := t.sides(k, left, right)
 	// The field's lines, its glyphs and the sides'.
 	lead, end := (left+1)/2, fieldW*k+right
@@ -204,52 +201,37 @@ func (f *field) Draw(w, h int, focused bool) []string {
 		for u := range fieldW * k {
 			at[u+lead] = sc.px[l/k][u/k]
 		}
-		out[top+l] = glyphs(sd.lay(at, lead, l), make([]uint8, lead+end), left, fw)
+		out[top+l] = glyphs(sd.lay(at, lead, l), make([]uint8, lead+end), left, w)
 	}
-	clearRows(out, t.g, &sc, fw, k, fieldW, left, top, right, sd)
-	for i, c := range t.column(&sc, cw, h, k) {
-		out[i] += c + " "
-	}
+	clearRows(out, t.g, &sc, w, k, fieldW, left, top, right, sd)
 	return out
 }
 
-// split parts PLAYGROUND's body, w × h, in the field's share, fw wide, and the
-// column of boxes at its right, cw wide with their frames, a cell from
-// PLAYGROUND's frame: as wide as INFO needs, or the boxes drawn twice as
-// big, however wide the screen is (user, 2026-11-12: the boxes' width
-// fixed, not growing with the screen; a third of it first); and gives the
-// scale both are drawn at: twice where both have the room.
-func split(w, h int) (fw, cw, k int) {
-	cw, k = sideW, 1
-	if c := max(sideW, 2*2*boxW+2); w-c-1 >= 2*2*fieldW && h >= 2*sceneH && h >= 2*boxH+2+infoH {
-		cw, k = c, 2
+// headed is head over lines, cols wide, in the middle of w × h cells, each
+// line of head a cell from the left, as a panel's rows are (user,
+// 2026-12-17, as the layout shown), or at the left where that cell would
+// cut its end; top is where lines start.
+func headed(head, lines []string, cols, w, h int) (out []string, top int) {
+	out = middle(append(make([]string, len(head)), lines...), cols, w, h)
+	at := max(0, (h-len(head)-len(lines))/2)
+	for i, r := range head {
+		if terminu.Width(r) < w {
+			r = " " + r
+		}
+		if at+i < h {
+			out[at+i] = terminu.Pad(r, w)
+		}
 	}
-	return w - cw - 1, cw, k
+	return out, at + len(head)
 }
 
-// column is the boxes at PLAYGROUND's right, cw wide and h high, every pixel k ×
-// k glyphs: Next, the box of the piece to come in the middle of its frame;
-// INFO under it, as high as its rows; KEYS under it down to the bottom.
-func (t *Tetru) column(sc *scene, cw, h, k int) []string {
-	nh := boxH*k + 2
-	out := framed("Next", middle(pixels(sc, queueX, sceneW, 0, boxH, k), 2*boxW*k, cw-2, nh-2), cw)
-	m := &info{t}
-	out = append(out, framed("Info", m.Stats(cw-2, statRows), cw)...)
-	return append(out, framed("Keys", m.Keys(cw-2, h-nh-(statRows+2)-2), cw)...)
-}
-
-// framed is body in a frame w wide, the title upper case after the frame's
-// top left corner and a line, as a panel's are kept apart from its corners
-// (tdp panel.1); the frame in Surface2 as an unfocused panel's, thin, the
-// title in Overlay0, as quiet text: the boxes are to read, never focused.
-func framed(title string, body []string, w int) []string {
-	line := terminu.Fg(terminu.Surface2)
-	name := " " + strings.ToUpper(title) + " "
-	out := []string{line.Render("┌─") + terminu.Fg(terminu.Overlay0).Render(name) + line.Render(strings.Repeat("─", max(0, w-3-terminu.Width(name)))+"┐")}
-	for _, b := range body {
-		out = append(out, line.Render("│")+terminu.Pad(b, w-2)+line.Render("│"))
+// scale is how many glyphs a pixel is each way in PLAYGROUND's body, w × h:
+// twice where the field and the line over it have the room so.
+func scale(w, h int) int {
+	if w >= 2*2*fieldW && h >= headH+2*sceneH {
+		return 2
 	}
-	return append(out, line.Render("└"+strings.Repeat("─", max(0, w-2))+"┘"))
+	return 1
 }
 
 // crumble is the order the blocks of a row go in as they crumble: block x
@@ -429,32 +411,71 @@ func glyphs(at, sh []uint8, left, w int) string {
 	return terminu.Pad(b.String(), w)
 }
 
-// stats are the level, the rows cleared, the score and the clears, of the
-// game or of the last one, a line each: labels in Overlay0, values in
-// Lavender (where the game is), as a statusbar's (tdp screen.4).
-func (t *Tetru) stats() []string {
-	level, lines, score, clears := 1, 0, 0, &[4]int{}
-	if t.g != nil {
-		level, lines, score, clears = t.g.Level, t.g.Lines, t.g.Score, nil
-		if t.g.Counted {
-			clears = &t.g.Clears
-		}
+// now is the level, the rows cleared, the score and the clears of the game,
+// or of the last one: the clears nil when they are not known (a game saved
+// by v0.3.1 or before).
+func (t *Tetru) now() (level, lines, score int, clears *[4]int) {
+	if t.g == nil {
+		return 1, 0, 0, &[4]int{}
 	}
+	if t.g.Counted {
+		clears = &t.g.Clears
+	}
+	return t.g.Level, t.g.Lines, t.g.Score, clears
+}
+
+// stats are the level, the rows cleared and the score, a line each: labels
+// in Overlay0, values in Lavender (where the game is), as a statusbar's
+// (tdp screen.4).
+func (t *Tetru) stats() []string {
+	level, lines, score, _ := t.now()
 	q, v := terminu.Fg(terminu.Overlay0), terminu.Fg(terminu.Lavender)
-	rows := []string{
+	return []string{
 		q.Render("Level: ") + v.Render(strconv.Itoa(level)),
 		q.Render("Lines: ") + v.Render(strconv.Itoa(lines)),
 		q.Render("Score: ") + v.Render(comma(score)),
 	}
-	for i, n := range counts(clears) {
-		rows = append(rows, q.Render(clearNames[i]+": ")+v.Render(n))
-	}
-	return rows
 }
 
-// clearNames are the clears' names, one, two, three and four rows at once
-// (user, 2026-11-16: Single, Double, Triple, Quad).
-var clearNames = [4]string{"Single", "Double", "Triple", "Quad"}
+// statsRow are the stats on a line, narrow, under the clears: the level a
+// fixed width (it is at most 15), the rows three columns, two columns apart
+// (tdp components.2); the score, which has no most, last (tdp L2: only the
+// last may change width).
+func (t *Tetru) statsRow() string {
+	level, lines, score, _ := t.now()
+	q, v := terminu.Fg(terminu.Overlay0), terminu.Fg(terminu.Lavender)
+	return q.Render("Level: ") + v.Render(fmt.Sprintf("%-2d", level)) + "  " +
+		q.Render("Lines: ") + v.Render(fmt.Sprintf("%-3d", lines)) + "  " +
+		q.Render("Score: ") + v.Render(comma(score))
+}
+
+// clearIcons are the clears, one, two, three and four rows at once: a bar
+// of four cells, as many lit (user, 2026-12-17: ▰ and ▱ in place of
+// Single, Double, Triple and Quad, over the field and on Rank).
+var clearIcons = [4]string{"▰▱▱▱", "▰▰▱▱", "▰▰▰▱", "▰▰▰▰"}
+
+// clearIcon is clear i's icon in colours: the cells lit gold, as the last
+// level's figures, the rest in Surface2, a frame's, the ground's too dark
+// for a cell drawn as a line.
+func clearIcon(i int) string {
+	return terminu.Fg(inks[inkGold]).Render(strings.Repeat("▰", i+1)) + terminu.Fg(terminu.Surface2).Render(strings.Repeat("▱", 3-i))
+}
+
+// clearsRow is the clears on a line over the field (user, 2026-12-17: a
+// row): each its icon, a cell, its count in Lavender; the counts but the
+// last three columns, the next a cell on (tdp L2, components.2).
+func (t *Tetru) clearsRow() string {
+	_, _, _, clears := t.now()
+	v := terminu.Fg(terminu.Lavender)
+	var b strings.Builder
+	for i, n := range counts(clears) {
+		if i < 3 {
+			n = fmt.Sprintf("%-3s ", n)
+		}
+		b.WriteString(clearIcon(i) + " " + v.Render(n))
+	}
+	return b.String()
+}
 
 // counts are clears written, a count each; - each when they are not known
 // (nil: a game saved by v0.3.1 or before, or a score it kept).
@@ -466,20 +487,6 @@ func counts(c *[4]int) [4]string {
 		}
 	}
 	return out
-}
-
-// statsRows are the stats on two lines, narrow, over the field: the level,
-// a fixed width (it is at most 15), and the rows two columns apart (tdp
-// components.2); the score under them. The rows and the score have no most,
-// so each is last on its line (tdp L2: only the last may change width).
-func (t *Tetru) statsRows() []string {
-	level := 1
-	if t.g != nil {
-		level = t.g.Level
-	}
-	st := t.stats()
-	q, v := terminu.Fg(terminu.Overlay0), terminu.Fg(terminu.Lavender)
-	return []string{q.Render("Level: ") + v.Render(fmt.Sprintf("%-2d", level)) + "  " + st[1], st[2]}
 }
 
 // pixels are columns x0 to x1 of rows y0 to y1 of sc, every pixel k × k

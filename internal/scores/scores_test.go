@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	terminu "github.com/vulcanshen/terminu-go"
 )
 
 func TestPathIsInTheDataDirectory(t *testing.T) {
@@ -23,9 +25,9 @@ func TestPathIsInTheDataDirectory(t *testing.T) {
 	}
 }
 
-func TestSaveThenLoad(t *testing.T) {
+func TestSaveThenRead(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "data", "scores.yaml")
-	if got, err := Load(path); err != nil || got != nil {
+	if got, misfits, err := Read(path); err != nil || got != nil || misfits != nil {
 		t.Fatalf("no file yet: %v, %v", got, err)
 	}
 	at := time.Date(2026, 11, 11, 14, 2, 0, 0, time.FixedZone("TST", 8*3600))
@@ -39,8 +41,8 @@ func TestSaveThenLoad(t *testing.T) {
 	if err := Save(path, want); err != nil {
 		t.Fatal(err)
 	}
-	got, err := Load(path)
-	if err != nil {
+	got, misfits, err := Read(path)
+	if err != nil || misfits != nil {
 		t.Fatal(err)
 	}
 	if len(got) != 2 || !got[0].Time.Equal(at) || got[0].Name != "vulcan" || got[0].Score != 12340 || got[1].Name != "a\tb" {
@@ -61,18 +63,45 @@ func TestSaveThenLoad(t *testing.T) {
 	}
 }
 
-func TestLoadBroken(t *testing.T) {
-	for name, body := range map[string]string{
-		"yaml":         "scores: [nope",
-		"lines":        "scores:\n  - name: a\n    score: 1\n    lines: -1\n",
-		"clears":       "scores:\n  - name: a\n    score: 1\n    clears: [1, -2, 0, 0]\n",
-		"three clears": "scores:\n  - name: a\n    score: 1\n    clears: [1, 2, 0]\n",
+func TestReadBroken(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "scores.yaml")
+	os.WriteFile(path, []byte("scores: [nope"), 0o644)
+	if got, _, err := Read(path); err == nil {
+		t.Fatalf("a broken file read: %+v", got)
+	}
+}
+
+// What tetru can't use is not the file broken (tdp E3-28): rows or clears
+// that can't be used are not known; a record whose time, name or score
+// can't be read is taken out; a misfit says each (tdp E3-30).
+func TestWhatDoesNotFit(t *testing.T) {
+	const good = "  - name: b\n    score: 2\n"
+	for name, c := range map[string]struct {
+		body string
+		want []terminu.Misfit
+		kept int
+	}{
+		"lines":        {"  - name: a\n    score: 1\n    lines: -1\n", []terminu.Misfit{{Key: "score 1 lines", Was: "-1", Now: "not known"}}, 2},
+		"clears":       {"  - name: a\n    score: 1\n    clears: [1, -2, 0, 0]\n", []terminu.Misfit{{Key: "score 1 clears", Was: "[1, -2, 0, 0]", Now: "not known"}}, 2},
+		"three clears": {"  - name: a\n    score: 1\n    clears: [1, 2, 0]\n", []terminu.Misfit{{Key: "score 1 clears", Was: "[1, 2, 0]", Now: "not known"}}, 2},
+		"score":        {"  - name: a\n    score: lots\n", []terminu.Misfit{{Key: `score 1 (score "lots")`}}, 1},
+		"time":         {"  - name: a\n    score: 1\n    time: someday\n", []terminu.Misfit{{Key: `score 1 (time "someday")`}}, 1},
+		"no record":    {"  - just a name\n", []terminu.Misfit{{Key: "score 1 (just a name)"}}, 1},
 	} {
 		path := filepath.Join(t.TempDir(), "scores.yaml")
-		os.WriteFile(path, []byte(body), 0o644)
-		if got, err := Load(path); err == nil {
-			t.Fatalf("%s: a broken file read: %+v", name, got)
+		os.WriteFile(path, []byte("scores:\n"+c.body+good), 0o644)
+		got, misfits, err := Read(path)
+		if err != nil || !slices.Equal(misfits, c.want) || len(got) != c.kept || got[len(got)-1].Name != "b" {
+			t.Fatalf("%s: %+v %+v %v", name, got, misfits, err)
 		}
+		if c.kept == 2 && (got[0].Name != "a" || got[0].Lines != nil || got[0].Clears != nil) {
+			t.Fatalf("%s: %+v", name, got[0])
+		}
+	}
+	path := filepath.Join(t.TempDir(), "scores.yaml")
+	os.WriteFile(path, []byte("scores: lots\n"), 0o644)
+	if got, misfits, err := Read(path); err != nil || got != nil || !slices.Equal(misfits, []terminu.Misfit{{Key: "scores", Was: "lots", Now: "none"}}) {
+		t.Fatalf("scores no list: %v %v %v", got, misfits, err)
 	}
 }
 

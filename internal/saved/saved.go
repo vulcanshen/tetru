@@ -10,12 +10,13 @@ package saved
 
 import (
 	"errors"
-	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
+	terminu "github.com/vulcanshen/terminu-go"
 	"gopkg.in/yaml.v3"
 
 	"github.com/vulcanshen/tetru/internal/game"
@@ -52,46 +53,75 @@ type file struct {
 // Path is the game saved: game.yaml beside the scores.
 func Path() string { return filepath.Join(filepath.Dir(scores.Path()), "game.yaml") }
 
-// Load reads the game saved; nil when there is none.
-func Load(path string) (*Game, error) {
+// Read reads the game saved; nil when there is none. A file that can't be
+// read is an error (tdp E3). A value tetru can't use is not (tdp E3, a value
+// that does not fit): its default is used, a misfit saying which: OldPerLevel
+// rows a level, level 1, no rows, no points, the clears not known, a stack
+// row empty, the stack empty when it has not game.Rows rows. What the file
+// does not say is its default too, a misfit for none. Save writes the game
+// so read.
+func Read(path string) (*Game, []terminu.Misfit, error) {
 	data, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil, nil
+		return nil, nil, nil
 	}
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	var f file
+	var f struct {
+		PerLevel                           yaml.Node `yaml:"lines_per_level"`
+		Level, Lines, Score, Clears, Stack yaml.Node
+	}
 	if err := yaml.Unmarshal(data, &f); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	if len(f.Stack) != game.Rows {
-		return nil, fmt.Errorf("stack: %d rows, not %d", len(f.Stack), game.Rows)
-	}
-	if f.Level < 1 || f.Level > game.MaxLevel || f.Lines < 0 || f.Score < 0 {
-		return nil, fmt.Errorf("level %d, %d lines, %d points: out of range", f.Level, f.Lines, f.Score)
-	}
-	g := &Game{PerLevel: OldPerLevel, Level: f.Level, Lines: f.Lines, Score: f.Score}
-	if f.PerLevel != nil {
-		if g.PerLevel = *f.PerLevel; g.PerLevel < 1 {
-			return nil, fmt.Errorf("lines_per_level: %d is not a row or more", g.PerLevel)
+	g := &Game{PerLevel: OldPerLevel, Level: 1}
+	var misfits []terminu.Misfit
+	for _, v := range []struct {
+		key  string
+		n    *yaml.Node
+		into *int
+		ok   func(int) bool
+	}{
+		{"lines_per_level", &f.PerLevel, &g.PerLevel, func(n int) bool { return n >= 1 }},
+		{"level", &f.Level, &g.Level, func(n int) bool { return n >= 1 && n <= game.MaxLevel }},
+		{"lines", &f.Lines, &g.Lines, func(n int) bool { return n >= 0 }},
+		{"score", &f.Score, &g.Score, func(n int) bool { return n >= 0 }},
+	} {
+		var n int
+		switch {
+		case v.n.IsZero():
+		case v.n.Decode(&n) == nil && v.ok(n):
+			*v.into = n
+		default:
+			misfits = append(misfits, terminu.Misfit{Key: v.key, Was: scores.Text(v.n), Now: strconv.Itoa(*v.into)})
 		}
 	}
-	if f.Clears != nil {
-		if err := scores.CheckClears(*f.Clears); err != nil {
-			return nil, err
+	if !f.Clears.IsZero() {
+		var ok bool
+		if g.Clears, ok = scores.ReadClears(&f.Clears); !ok {
+			misfits = append(misfits, terminu.Misfit{Key: "clears", Was: scores.Text(&f.Clears), Now: "not known"})
 		}
-		g.Clears = f.Clears
 	}
-	for y, row := range f.Stack {
+	empty := strings.Repeat(string(mark(0)), game.Cols)
+	var rows []string
+	if err := f.Stack.Decode(&rows); err != nil || len(rows) != game.Rows {
+		was := scores.Text(&f.Stack)
+		if err == nil {
+			was = strconv.Itoa(len(rows)) + " rows"
+		}
+		return g, append(misfits, terminu.Misfit{Key: "stack", Was: was, Now: "empty"}), nil
+	}
+	for y, row := range rows {
 		if len(row) != game.Cols || strings.Trim(row, marks) != "" {
-			return nil, fmt.Errorf("stack row %d: %q is not %d of %s", y+1, row, game.Cols, marks)
+			misfits = append(misfits, terminu.Misfit{Key: "stack row " + strconv.Itoa(y+1), Was: row, Now: empty})
+			continue
 		}
 		for x, c := range row {
 			g.Stack[y][x] = cell(c)
 		}
 	}
-	return g, nil
+	return g, misfits, nil
 }
 
 // Save writes g, the file replaced whole so a failed write leaves the old

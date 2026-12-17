@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	terminu "github.com/vulcanshen/terminu-go"
+
 	"github.com/vulcanshen/tetru/internal/game"
 )
 
@@ -18,9 +20,9 @@ func TestPathIsBesideTheScores(t *testing.T) {
 	}
 }
 
-func TestSaveLoadRemove(t *testing.T) {
+func TestSaveReadRemove(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "sub", "game.yaml")
-	if g, err := Load(path); g != nil || err != nil {
+	if g, misfits, err := Read(path); g != nil || misfits != nil || err != nil {
 		t.Fatalf("no file: %v, %v", g, err)
 	}
 	var g Game
@@ -49,8 +51,8 @@ func TestSaveLoadRemove(t *testing.T) {
 	if fi, _ := os.Stat(path); runtime.GOOS != "windows" && fi.Mode().Perm() != 0o644 {
 		t.Fatalf("mode %v", fi.Mode().Perm())
 	}
-	back, err := Load(path)
-	if err != nil || back.Clears == nil || *back.Clears != *g.Clears {
+	back, misfits, err := Read(path)
+	if err != nil || misfits != nil || back.Clears == nil || *back.Clears != *g.Clears {
 		t.Fatalf("read back %+v, %v", back, err)
 	}
 	if back.Clears = g.Clears; *back != g {
@@ -65,7 +67,7 @@ func TestSaveLoadRemove(t *testing.T) {
 	if data, _ := os.ReadFile(path); strings.Contains(string(data), "clears") {
 		t.Fatalf("clears not known written:\n%s", data)
 	}
-	if back, err := Load(path); err != nil || back.Clears != nil {
+	if back, misfits, err := Read(path); err != nil || misfits != nil || back.Clears != nil {
 		t.Fatalf("read back %+v, %v", back, err)
 	}
 	if err := Remove(path); err != nil {
@@ -79,13 +81,13 @@ func TestSaveLoadRemove(t *testing.T) {
 	}
 }
 
-func TestLoadAGameOfV010(t *testing.T) {
+func TestReadAGameOfV010(t *testing.T) {
 	// v0.1.0 kept where the blocks were, no colours: # each.
 	path := filepath.Join(t.TempDir(), "game.yaml")
 	body := "level: 2\nlines: 25\nscore: 900\nstack:\n" + strings.Repeat("  - \"............\"\n", game.Rows-1) + "  - \"##.........#\"\n"
 	os.WriteFile(path, []byte(body), 0o644)
-	g, err := Load(path)
-	if err != nil || g.Stack[game.Rows-1][0] != game.Kept || g.Stack[game.Rows-1][2] != 0 || g.Stack[game.Rows-1][game.Cols-1] != game.Kept {
+	g, misfits, err := Read(path)
+	if err != nil || misfits != nil || g.Stack[game.Rows-1][0] != game.Kept || g.Stack[game.Rows-1][2] != 0 || g.Stack[game.Rows-1][game.Cols-1] != game.Kept {
 		t.Fatalf("a game of v0.1.0: %+v, %v", g, err)
 	}
 	// Nor did it, or v0.2.0, keep the rows a level: v0.2.0's twenty.
@@ -98,25 +100,58 @@ func TestLoadAGameOfV010(t *testing.T) {
 	}
 }
 
-func TestLoadBroken(t *testing.T) {
+func TestReadBroken(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "game.yaml")
+	os.WriteFile(path, []byte("level: [\n"), 0o644)
+	if g, _, err := Read(path); err == nil {
+		t.Fatalf("read %+v", g)
+	}
+}
+
+// A value tetru can't use is its default, a misfit saying what the file
+// had and what is used now (tdp E3-28, E3-30); the rest is the game saved.
+func TestValuesThatDoNotFit(t *testing.T) {
 	rows := func(r string, n int) string {
 		return strings.Repeat("  - \""+r+"\"\n", n)
 	}
-	for name, body := range map[string]string{
-		"yaml":      "level: [\n",
-		"rows":      "level: 1\nstack:\n" + rows("............", 3),
-		"width":     "level: 1\nstack:\n" + rows("....", game.Rows),
-		"character": "level: 1\nstack:\n" + rows("....x.......", game.Rows),
-		"level":     "level: 16\nstack:\n" + rows("............", game.Rows),
-		"score":     "level: 1\nscore: -1\nstack:\n" + rows("............", game.Rows),
-		"per level": "lines_per_level: 0\nlevel: 1\nstack:\n" + rows("............", game.Rows),
-		"clears":    "level: 1\nclears: [0, 0, -1, 0]\nstack:\n" + rows("............", game.Rows),
-		"3 clears":  "level: 1\nclears: [0, 0, 1]\nstack:\n" + rows("............", game.Rows),
+	const head = "lines_per_level: 15\nlevel: 3\nlines: 35\nscore: 900\nclears: [1, 2, 3, 4]\n"
+	stack := "stack:\n" + rows("............", game.Rows-1) + rows("IOTSZJL....#", 1)
+	for name, c := range map[string]struct {
+		body  string
+		want  terminu.Misfit
+		check func(*Game) bool
+	}{
+		"per level": {strings.Replace(head, "15", "0", 1) + stack, terminu.Misfit{Key: "lines_per_level", Was: "0", Now: "20"},
+			func(g *Game) bool { return g.PerLevel == OldPerLevel }},
+		"level": {strings.Replace(head, "level: 3", "level: 16", 1) + stack, terminu.Misfit{Key: "level", Was: "16", Now: "1"},
+			func(g *Game) bool { return g.Level == 1 }},
+		"lines": {strings.Replace(head, "35", "many", 1) + stack, terminu.Misfit{Key: "lines", Was: "many", Now: "0"},
+			func(g *Game) bool { return g.Lines == 0 }},
+		"score": {strings.Replace(head, "900", "-1", 1) + stack, terminu.Misfit{Key: "score", Was: "-1", Now: "0"},
+			func(g *Game) bool { return g.Score == 0 }},
+		"clears": {strings.Replace(head, "3, 4]", "-3, 4]", 1) + stack, terminu.Misfit{Key: "clears", Was: "[1, 2, -3, 4]", Now: "not known"},
+			func(g *Game) bool { return g.Clears == nil }},
+		"3 clears": {strings.Replace(head, ", 4]", "]", 1) + stack, terminu.Misfit{Key: "clears", Was: "[1, 2, 3]", Now: "not known"},
+			func(g *Game) bool { return g.Clears == nil }},
+		"rows": {head + "stack:\n" + rows("IIII........", 3), terminu.Misfit{Key: "stack", Was: "3 rows", Now: "empty"},
+			func(g *Game) bool { return g.Stack == [game.Rows][game.Cols]uint8{} }},
+		"width": {head + "stack:\n" + rows("....", 1) + rows("............", game.Rows-2) + rows("IOTSZJL....#", 1),
+			terminu.Misfit{Key: "stack row 1", Was: "....", Now: "............"}, func(g *Game) bool { return true }},
+		"character": {head + "stack:\n" + rows("....x.......", 1) + rows("............", game.Rows-2) + rows("IOTSZJL....#", 1),
+			terminu.Misfit{Key: "stack row 1", Was: "....x.......", Now: "............"}, func(g *Game) bool { return true }},
 	} {
 		path := filepath.Join(t.TempDir(), "game.yaml")
-		os.WriteFile(path, []byte(body), 0o644)
-		if g, err := Load(path); err == nil {
-			t.Fatalf("%s: read %+v", name, g)
+		os.WriteFile(path, []byte(c.body), 0o644)
+		g, misfits, err := Read(path)
+		if err != nil || len(misfits) != 1 || misfits[0] != c.want || !c.check(g) {
+			t.Fatalf("%s: %+v %+v %v", name, g, misfits, err)
+		}
+		// What fits is the game saved.
+		if name != "rows" && (g.Stack[game.Rows-1][0] != 1+game.I || g.Stack[game.Rows-1][game.Cols-1] != game.Kept || g.Stack[0] != [game.Cols]uint8{}) {
+			t.Fatalf("%s: the stack %v", name, g.Stack)
+		}
+		if name != "level" && g.Level != 3 || name != "score" && g.Score != 900 {
+			t.Fatalf("%s: level %d, score %d", name, g.Level, g.Score)
 		}
 	}
 }

@@ -7,13 +7,15 @@ package scores
 import (
 	"cmp"
 	"errors"
-	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
+	"strings"
 	"time"
 
+	terminu "github.com/vulcanshen/terminu-go"
 	"gopkg.in/yaml.v3"
 )
 
@@ -28,13 +30,27 @@ type Score struct {
 	Clears *[4]int   `yaml:"clears,flow,omitempty"`
 }
 
-// CheckClears says what is wrong with clears as a file has them, how many
-// times one, two, three and four rows went at once: a count under none.
-func CheckClears(c [4]int) error {
-	if slices.Min(c[:]) < 0 {
-		return fmt.Errorf("clears: %v, a count under none", c)
+// ReadClears reads clears as a file has them, how many times one, two,
+// three and four rows went at once; false when they can't be used: not four
+// counts, or a count under none.
+func ReadClears(n *yaml.Node) (*[4]int, bool) {
+	var c []int
+	if err := n.Decode(&c); err != nil || len(c) != 4 || slices.Min(c) < 0 {
+		return nil, false
 	}
-	return nil
+	return (*[4]int)(c), true
+}
+
+// Text is n as the file has it, for a misfit to say what it was.
+func Text(n *yaml.Node) string {
+	if n.Kind == yaml.ScalarNode {
+		return n.Value
+	}
+	b, err := yaml.Marshal(n)
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(b))
 }
 
 type file struct {
@@ -54,31 +70,80 @@ func Path() string {
 	return filepath.Join(dir, "scores.yaml")
 }
 
-// Load reads the records, in the order they were kept; none when the file
-// is not there yet.
-func Load(path string) ([]Score, error) {
+// Read reads the records, in the order they were kept; none when the file
+// is not there yet. A file that can't be read is an error (tdp E3). What
+// tetru can't use in it is not (tdp E3, a value or an entry that does not
+// fit), each a misfit: a record whose time, name or score can't be read is
+// taken out; rows or clears that can't be used are not known, as in a
+// record kept by v0.3.1 or before; scores that are no list are none. Save
+// writes the records so read.
+func Read(path string) ([]Score, []terminu.Misfit, error) {
 	data, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil, nil
+		return nil, nil, nil
 	}
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	var f file
+	var f struct {
+		Scores yaml.Node `yaml:"scores"`
+	}
 	if err := yaml.Unmarshal(data, &f); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	for i, s := range f.Scores {
-		if s.Lines != nil && *s.Lines < 0 {
-			return nil, fmt.Errorf("score %d: %d lines", i+1, *s.Lines)
-		}
-		if s.Clears != nil {
-			if err := CheckClears(*s.Clears); err != nil {
-				return nil, fmt.Errorf("score %d: %w", i+1, err)
-			}
+	switch {
+	case f.Scores.IsZero() || f.Scores.Tag == "!!null":
+		return nil, nil, nil
+	case f.Scores.Kind != yaml.SequenceNode:
+		return nil, []terminu.Misfit{{Key: "scores", Was: Text(&f.Scores), Now: "none"}}, nil
+	}
+	var all []Score
+	var misfits []terminu.Misfit
+	for i, n := range f.Scores.Content {
+		s, mis, ok := record(i+1, n)
+		misfits = append(misfits, mis...)
+		if ok {
+			all = append(all, s)
 		}
 	}
-	return f.Scores, nil
+	return all, misfits, nil
+}
+
+// record reads record i of the file, n: false when it is taken out, a
+// misfit saying so; rows or clears that can't be used are not known, a
+// misfit each.
+func record(i int, n *yaml.Node) (s Score, misfits []terminu.Misfit, ok bool) {
+	which := "score " + strconv.Itoa(i)
+	var raw struct {
+		Time, Name, Score, Lines, Clears yaml.Node
+	}
+	if err := n.Decode(&raw); err != nil {
+		return s, []terminu.Misfit{{Key: which + " (" + Text(n) + ")"}}, false
+	}
+	for _, f := range []struct {
+		key  string
+		n    *yaml.Node
+		into any
+	}{{"time", &raw.Time, &s.Time}, {"name", &raw.Name, &s.Name}, {"score", &raw.Score, &s.Score}} {
+		if !f.n.IsZero() && f.n.Decode(f.into) != nil {
+			return s, []terminu.Misfit{{Key: which + " (" + f.key + " " + strconv.Quote(Text(f.n)) + ")"}}, false
+		}
+	}
+	if !raw.Lines.IsZero() {
+		var lines int
+		if raw.Lines.Decode(&lines) == nil && lines >= 0 {
+			s.Lines = &lines
+		} else {
+			misfits = append(misfits, terminu.Misfit{Key: which + " lines", Was: Text(&raw.Lines), Now: "not known"})
+		}
+	}
+	if !raw.Clears.IsZero() {
+		var ok bool
+		if s.Clears, ok = ReadClears(&raw.Clears); !ok {
+			misfits = append(misfits, terminu.Misfit{Key: which + " clears", Was: Text(&raw.Clears), Now: "not known"})
+		}
+	}
+	return s, misfits, true
 }
 
 // Save writes every record, the file replaced whole so a failed write

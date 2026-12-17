@@ -13,11 +13,12 @@ import (
 	"github.com/vulcanshen/tetru/internal/saved"
 )
 
-// layout is how a w × h terminal lays PLAYGROUND's body out: the field's
-// share fw wide, the field at its column left, right glyphs right of it,
-// every pixel k × k glyphs.
+// layout is how a w × h terminal lays PLAYGROUND's body out: fw wide, the
+// field at its column left, right glyphs right of it, every pixel k × k
+// glyphs.
 func layout(w, h int) (fw, left, right, k int) {
-	fw, _, k = split(w-2, h-5)
+	fw = screenLayout(w, h-3)[0].W - 2
+	k = scale(fw, h-5)
 	left = (fw - 2*fieldW*k) / 2
 	return fw, left, (fw - left - 2*fieldW*k) / 2, k
 }
@@ -123,7 +124,7 @@ func TestTheLevelIsBigAtTheSides(t *testing.T) {
 		{120, 40, 3, 3},
 		// Narrow, as high as wide (user, 2026-11-13: bigger narrow).
 		{70, 32, 1, 3},
-		{150, 54, 5, 6},
+		{150, 56, 5, 6},
 	} {
 		d.Resize(c.w, c.h)
 		r := roomAt(c.w, c.h)
@@ -362,12 +363,12 @@ func TestTwoFiguresPast9WhereTheyHaveRoom(t *testing.T) {
 			t.Fatalf("70×32: level %d is %q, not its letter", lv, f.rows)
 		}
 	}
-	if roomAt(76, 32).place(10).rows != font[9] || roomAt(78, 32).place(10).rows != two(10) {
-		t.Fatal("10 is not two figures from 78 columns, A under")
+	if roomAt(76, 32).place(10).rows != font[9] || roomAt(77, 32).place(10).rows != two(10) {
+		t.Fatal("10 is not two figures from 77 columns, A under")
 	}
 	// At a width, 10 to 15 all figures, as wide a pixel, or all letters
 	// (user, 2026-11-13: narrow, 11 was 11 and 12 C).
-	for w := 66; w <= 160; w++ {
+	for w := 65; w <= 160; w++ {
 		r := roomAt(w, 40)
 		ten := r.place(10)
 		for lv := 11; lv <= game.MaxLevel; lv++ {

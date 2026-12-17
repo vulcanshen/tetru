@@ -1,67 +1,68 @@
-id: 73
+id: 74
 from: v1.2.11
-to: v1.2.11
+to: v1.3.9
 tasks:
   - id: 1
-    spec: 73
-    request: '一個直的空間玩遊戲，右邊是接下來的方塊；排行不在遊戲旁邊，改成另一個分頁：[T]etru、[R]ank、[S]ettings；遊戲的右邊由上而下是 Next 1、Next 2，最下面一個 panel 分上下兩段，上面 Level、Lines、Score、下面操作方式（不叫 Manual）；終端機窄的時候，排行優先收掉；遊戲太小，GAME 的 panel 就是遊戲，不要遊戲自己的外框，縮小上下；空間要用滿，遊戲區域不能這麼小'
-    tdp: [tdp terms.2, tdp terms.3, tdp screen.1, tdp screen.2, tdp screen.3, tdp screen.5, tdp screen.7, tdp M4, tdp L1, tdp L2, tdp L3, tdp L4, tdp E5, tdp panel.1, tdp panel.4, tdp K1, tdp K2, tdp P5, tdp screen.4, tdp K12, tdp panel.16]
+    spec: 74
+    request: '一個直的空間玩遊戲，右邊是接下來的方塊；排行不在遊戲旁邊，改成另一個分頁：[T]etru、[R]ank、[S]ettings；遊戲的右邊由上而下是 Next 1、Next 2，最下面一個 panel 分上下兩段，上面 Level、Lines、Score、下面操作方式（不叫 Manual）；終端機窄的時候，排行優先收掉；遊戲太小，GAME 的 panel 就是遊戲，不要遊戲自己的外框，縮小上下；空間要用滿，遊戲區域不能這麼小。後來（使用者 2026-12-17）：MacBook 上 tmux 的 pane 高度不夠；Single、Double、Triple、Quad 換成圖示配數量，橫著放在 PLAYGROUND 上方，一列就好，不動場地的高；Level、Lines、Score 一樣在右邊說明欄；窄版也加'
+    tdp: [tdp terms.2, tdp terms.3, tdp screen.1, tdp screen.2, tdp screen.3, tdp screen.5, tdp screen.7, tdp M4, tdp L1, tdp L2, tdp L3, tdp L4, tdp E5, tdp panel.1, tdp panel.4, tdp K1, tdp K2, tdp P5, tdp screen.4, tdp K12, tdp panel.16, tdp panel.17, tdp screen.9, tdp E2, tdp E3]
     remark:
       - |
-        Tetru 畫面 60×32（使用者 2026-11-11 提的：分頁、右邊 Next 1、Next 2、INFO，Level 等放進 INFO；2026-11-12：INFO 與按鍵拆成兩個框；2026-11-16：NEXT 只看下一個方塊，INFO 加上 Single、Double、Triple、Quad；場地沒有自己的框；NEXT 是高 4、寬 6；右邊三個不標數字、不讓 focus，是 PLAYGROUND 裡自己畫的框，task 15）：
+        Tetru 畫面 60×31，最低的高（使用者 2026-12-17 看過這張圖：照這張圖做。之前：2026-11-11 分頁、右邊 Next 1、Next 2、INFO；2026-11-12 INFO 與按鍵拆開；2026-11-16 NEXT 只看下一個方塊；2026-12-17 一次消幾行的次數換成圖示、搬到 PLAYGROUND 的第一列，右邊三塊改成說明牌，task 14、15）：
          [T]ETRU [R]ANK [S]ETTINGS
         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-        ┏[1] PLAYGROUND━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-        ┃                                  ┌─ NEXT ──────────────┐ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     │    ░░░░░░░░░░░░     │ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     │    ░░████████░░     │ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     │    ░░░░░░░░░░░░     │ ┃
-        ┃     ░░░░░░░░░░██░░░░░░░░░░░░     │    ░░░░░░░░░░░░     │ ┃
-        ┃     ░░░░░░░░░░████░░░░░░░░░░     └─────────────────────┘ ┃
-        ┃     ░░░░░░░░░░██░░░░░░░░░░░░     ┌─ INFO ──────────────┐ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     │ Level: 3            │ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     │ Lines: 25           │ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     │ Score: 12,340       │ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     │ Single: 9           │ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     │ Double: 3           │ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     │ Triple: 2           │ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     │ Quad: 1             │ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     └─────────────────────┘ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     ┌─ KEYS ──────────────┐ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     │ h      move left    │ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     │ l      move right   │ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     │ j      down a row   │ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     │ d      rotate left  │ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     │ k      rotate right │ ┃
-        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░     │ Enter  drop         │ ┃
-        ┃     ██░░░░░░░░░░░░░░░░░░░░░░     │ Space  menu         │ ┃
-        ┃     ████░░░░░░░░░░░░░░░░██░░     │ Esc    pause        │ ┃
-        ┃     ██████░░░░░░░░██████████     │                     │ ┃
-        ┃                                  │                     │ ┃
-        ┃                                  └─────────────────────┘ ┃
-        ┗━ Enter:play ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+        ┏[1] PLAYGROUND━━━━━━━━━━━━━━━━━━━━━┓┌NEXT─────────────────┐
+        ┃ ▰▱▱▱ 7   ▰▰▱▱ 5   ▰▰▰▱ 4   ▰▰▰▰ 9 ┃│    ░░░░░░░░░░░░     │
+        ┃                                   ┃│    ░░████████░░     │
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃│    ░░░░░░░░░░░░     │
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃│    ░░░░░░░░░░░░     │
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃└─────────────────────┘
+        ┃     ░░░░░░░░░░██░░░░░░░░░░░░      ┃┌INFO─────────────────┐
+        ┃     ░░░░░░░░░░████░░░░░░░░░░      ┃│ Level: 14           │
+        ┃     ░░░░░░░░░░██░░░░░░░░░░░░      ┃│ Lines: 65           │
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃│ Score: 50,306       │
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃└─────────────────────┘
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃┌KEYS─────────────────┐
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃│ h      move left    │
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃│ l      move right   │
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃│ j      down a row   │
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃│ d      rotate left  │
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃│ k      rotate right │
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃│ Enter  drop         │
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃│ Space  menu         │
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃│ Esc    pause        │
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃│                     │
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃│                     │
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃│                     │
+        ┃     ░░░░░░░░░░░░░░░░░░░░░░░░      ┃│                     │
+        ┃     ██░░░░░░░░░░░░░░░░░░░░░░      ┃│                     │
+        ┃     ████░░░░░░░░░░░░░░░░██░░      ┃│                     │
+        ┃     ██████░░░░░░░░██████████      ┃│                     │
+        ┗━ Enter:play ━━━━━━━━━━━━━━━━━━━━━━┛└─────────────────────┘
         Space:menu ?:help !:log q:quit
       - '三個畫面（tdp terms.2：一組同時顯示的 panel；多畫面用 global operation 切換）：[T]etru 是遊戲、[R]ank 是排行（task 8）、[S]ettings 是按鍵（task 13）。最上面一列是畫面 chip（tdp screen.3），chip 列下面一條全寬的線。T、R、S 是 global 熱鍵（tdp M4：沒有 popup 開著時在 panel 上也能直接按；模式裡不作用，玩的時候要先 Esc），大寫是 Shift，跟家族的多畫面 app（sshu、webu）一樣用大寫字母。第一版的 [G]ame 用不了：G 在 tdp K12 保留給「到最底下」'
-      - 'Tetru 畫面只有一個 panel：[1] PLAYGROUND（task 2），佔滿 panel 區；右邊一欄由上而下 NEXT（task 2）、INFO、KEYS（task 14）是 PLAYGROUND 自己畫的框（task 15）。panel 怎麼拆，app 可以自行決定（tdp L1）。啟動時 focus 在 [1] PLAYGROUND：打開 app 就是要玩；只有一個 panel，footer 沒有 Tab|1–N（tdp screen.2）'
-      - '寬度：右邊那一欄（框與它右邊離 PLAYGROUND 的框一格）的寬是固定的，不跟著終端機變寬（使用者 2026-11-12：NEXT 那邊的區塊寬度應該固定，不應該依照螢幕寬而變寬）：放得下 INFO 的框 23 欄加一格；放大兩倍時放得下兩倍大的方塊，框 26 欄加一格。場地那一塊拿 PLAYGROUND 裡剩下的：60 欄 34｜24、77 欄 51｜24、150 欄 124｜24。原本是整個寬度的三分之一（照 tdp L1 自己舉的 1:2），寬的終端機上框跟著變寬、裡面空著；欄寬怎麼分，app 可以自行決定（tdp L1）。第一版排行在寬的終端機上佔了七成（使用者 2026-11-11：比例太糟糕）'
-      - '高度：NEXT 是一格的高（4 列加框，6 列；放大時 10 列），從 PLAYGROUND 裡第一列開始；INFO 是七行加框，9 列；KEYS 拿剩下的到 PLAYGROUND 裡最後一列（32 列時 8 個鍵下面空兩列）。原本 NEXT 1、NEXT 2 各一格（各 6 列）、INFO 三行，60×32 時右邊那一欄剛好 27 列放滿；使用者 2026-11-16 要 INFO 加上一次消幾行的次數，多四行放不下，問過之後選了把兩格合成一格（另外兩個做法：32–35 列時 NEXT 的框變矮、36 列以上才寫次數）；看過一格放兩個（高 5）之後，使用者改成 NEXT 只看下一個'
-      - 'Level、Lines、Score 在 INFO 上面那一段，一行一個（使用者 2026-11-11：GAME 裡只放場地；GAME 就是現在的 PLAYGROUND），下面接 Single、Double、Triple、Quad（task 14）；不再有 statusbar（tdp screen.4：要不要有，app 可以自行決定；多畫面時它會在 chip 列的右邊，離遊戲很遠）。label Overlay0、值 Lavender（現在玩到哪，同 statusbar）。沒有在玩時寫上一局最後的值，還沒玩過寫第 1 關、0 行、0 分、次數都是 0'
-      - '遊戲太小、空間要用滿（使用者 2026-11-11，150×32 與 77×32 的終端機）：PLAYGROUND 裡只有場地（Level 等在 INFO）、場地沒有自己的框。一格方塊是 locku 的方塊 icon，一格只能一列高：場地照使用者說的固定 12 格寬、24 格高（2026-11-11：寬高都是固定的數字，加大一點），32 列時 PLAYGROUND 裡 27 列，場地 24 列；PLAYGROUND 裡有 48 列（53 列的終端機）起放大成兩倍。曾經改成實心方塊、一格 1.25 列高填滿 PLAYGROUND，使用者看了要換回原本的方塊 icon（2026-11-11）'
-      - '最低尺寸 42×32（tdp L1：可以調低）：寬是 PLAYGROUND 自己（場地與那一格 38 欄、上面 Level 那兩行 38 欄以內、panel 的框與左右各一格）；高是 chip 列與線 2 列、footer 1 列、PLAYGROUND 的框 2 列，加上 PLAYGROUND 裡的 27 列：窄寬時 Level 與 Lines 一行、Score 一行、空一行與場地 24 列，剛好 27 列；右邊那一欄 NEXT 6 列、INFO 7 行與框、KEYS 8 列與框，共 25 列（2026-11-16 以前 NEXT 1、NEXT 2 各 6 列、INFO 3 行，也是 27 列）。三個框還是 panel 時是 42×29，改成 PLAYGROUND 裡的框（task 15）之後多了 PLAYGROUND 的框 2 列，INFO 拆成 INFO 與 KEYS（task 14）又多 1 列。窄寬的門檻 60（tdp screen.5 的上限）：42–59 欄 PLAYGROUND 不畫右邊那一欄，在場地上面寫兩行：Level 與 Lines 一行、Score 一行（Level 最多 10，補到 2 格；行數與分數都沒有上限，各放在自己那一行的最後、不補：tdp L2 一列裡最後一個動態欄位可以不補，它前面的照樣固定寬度。原本寫成一行，Lines 補到 3 格，2026-11-12 review：到 1,000 行時還是會把 Score 往右推），場地右邊畫放下一個方塊的那一格、沒有框（task 2）'
+      - 'Tetru 畫面是 [1] PLAYGROUND（task 2）與它右邊一欄由上而下三塊說明牌：NEXT（task 2）、INFO、KEYS（task 14、15；tdp panel.17）。panel 怎麼拆，app 可以自行決定（tdp L1）。啟動時 focus 在 [1] PLAYGROUND：打開 app 就是要玩；說明牌拿不到 focus，畫面上只有一個拿得到 focus 的 panel，footer 沒有 Tab|1–N（tdp screen.2）'
+      - '寬度：右邊那一欄的寬是固定的，不跟著終端機變寬（使用者 2026-11-12：NEXT 那邊的區塊寬度應該固定，不應該依照螢幕寬而變寬）：23 欄，放得下 KEYS 最長的一列（Space 加 rotate right）與說明牌的框；放大兩倍時放得下兩倍大的方塊，26 欄。PLAYGROUND 拿剩下的：60 欄 37、77 欄 54、150 欄 127（Screen.Layout）。欄寬怎麼分，app 可以自行決定（tdp L1）；60×32 時三塊說明牌的內容都整個放得下（tdp panel.17）'
+      - '高度：NEXT 是一格的高（4 列加框，6 列；放大時 10 列），從最上面開始；INFO 是三行加框，5 列；KEYS 拿剩下的到最下面（31 列時 8 個鍵下面空七列）。PLAYGROUND 裡第一列是一次消幾行的次數（task 14），空一列，下面是場地 24 列（使用者 2026-12-17：Single、Double、Triple、Quad 拿到上方、一列就好，不動場地的高）。原本（2026-11-16 起）INFO 有七行，右邊那一欄是 PLAYGROUND 裡自己畫的框，60×32 剛好放滿；使用者 MacBook 上 tmux 的 pane 只有 29 列'
+      - '移動線（tdp screen.9）：使用者在 PLAYGROUND 上用 > < + - = 移動它與說明牌之間的線；鍵、menu 的列、動不了時的 Info toast 都是 lib 的。兩邊各有最小的寬（Panel.MinWidth、MinHeight，60×32 時不比 Layout 給的大，tdp L1）：PLAYGROUND 是寬版第一列放得下（37 欄）、高是那一列與場地，說明牌是 23 欄、高是各自的內容，所以 60 欄時動不了。線停在哪裡記在 tetru 的 state（tdp E3、E2）：~/.config/tetru/state.yaml，跟設定放在一起，TETRU__STATE 覆寫；lines 底下照 terminu.Lines 的格式，每個畫面依寬度、高度各記各的；= 回預設並拿掉那一筆，什麼都沒記時拿掉 lines。啟動時讀進 App.Lines，App.OnLines 收到的寫回去，寫不進去跳 Error toast Can''t write state.yaml: <原因>；沒有移動過線時不建檔。檔裡其他的 key 寫回時留著。state.yaml 讀不了（YAML 錯）：照 tdp E3 用 MoveAside 問要不要移開，排在設定、排行、存檔後面；lines 解不出來：先 KeepAside 備份，再拿掉 lines 重寫，跳 Warning toast（tdp E3，task 13 的做法）；不認得的 key 每次啟動記 INFO Not read: <key> in <檔案>（tdp E3-38）'
+      - 'Level、Lines、Score 在 INFO，一行一個（使用者 2026-12-17：Level、Lines、Score 一樣在右邊說明欄；Lines 與 Score 會一直變大，要一直看得到）；不再有 statusbar（tdp screen.4：要不要有，app 可以自行決定；多畫面時它會在 chip 列的右邊，離遊戲很遠）。label Overlay0、值 Lavender（現在玩到哪，同 statusbar）。沒有在玩時寫上一局最後的值，還沒玩過寫第 1 關、0 行、0 分'
+      - '遊戲太小、空間要用滿（使用者 2026-11-11，150×32 與 77×32 的終端機）：PLAYGROUND 裡只有次數那一列與場地、場地沒有自己的框。一格方塊是 locku 的方塊 icon，一格只能一列高：場地照使用者說的固定 12 格寬、24 格高（2026-11-11：寬高都是固定的數字，加大一點），31 列時 PLAYGROUND 裡 26 列；PLAYGROUND 裡有 50 列（55 列的終端機）、寬也有 48 欄時放大成兩倍。曾經改成實心方塊、一格 1.25 列高填滿 PLAYGROUND，使用者看了要換回原本的方塊 icon（2026-11-11）'
+      - '最低尺寸 42×31（tdp L1：可以調低）：寬是 PLAYGROUND 自己（場地與那一格 38 欄、上面兩列 37 欄以內、panel 的框與左右各一格）；高是 chip 列與線 2 列、footer 1 列、PLAYGROUND 的框 2 列，加上 PLAYGROUND 裡的 26 列：寬版是次數一列、空一列與場地 24 列，窄版是次數一列、Level 與 Lines 與 Score 一列與場地 24 列；右邊那一欄 NEXT 6 列、INFO 5 列、KEYS 10 列，共 21 列。原本是 42×32（2026-11-16 起 INFO 七行；2026-12-17 使用者的 MacBook 不夠高）。窄寬的門檻 60（tdp screen.5 的上限）：42–59 欄只畫有 focus 的 PLAYGROUND（tdp screen.5），在場地上面寫兩列：次數一列（task 14）、Level、Lines、Score 一列（使用者 2026-12-17 看過的圖），兩列都靠左、留一格，跟 panel 的列一樣（放不下時拿掉那一格）；場地右邊畫放下一個方塊的那一格、沒有框（task 2）'
+      - '動態欄位的寬（tdp L2：一列裡只有最後一個可以不補）：窄版那一列 Level 補到 2 格（最多 15）、Lines 補到 3 格，Score 是最後一個、不補，寫成 Level: 14  Lines: 65   Score: 50,306；次數那一列前三個數字各補到 3 格（task 14）。3 格是 42 欄的窄版與 60 欄的寬版放得下的最寬（窄版一列 40 欄裡 Score 要放到七位數）；行數或次數到 1,000 時，那一格多一個字、把後面的往右推一格。原本（2026-11-12 review）窄版拆成兩列，讓 Lines 與 Score 各是自己那一列的最後一個；使用者 2026-12-17 定成一列'
   - id: 2
-    spec: 73
+    spec: 74
     request: '顯示方式沿用 locku 的 tetromino：一樣的方塊 icon、一樣的顏色；接下來的方塊在 Next 1、Next 2 兩個 panel，每個只放一個，裡面是高 4、寬 6 的格子（使用者 2026-11-11 先要 5×5，再改成 4×6）；場地與 Next 都不要自己的外框。後來（使用者 2026-11-16）：Next 1 和 Next 2 合成一個 Next（INFO 要多放一次消幾行的次數），再改成 NEXT 只看得到下一個'
-    tdp: [tdp P5, tdp P4, tdp F1, tdp F8, tdp screen.5, tdp panel.16, tdp E5]
+    tdp: [tdp P5, tdp P4, tdp F1, tdp F8, tdp screen.5, tdp panel.16, tdp E5, tdp panel.17]
     remark:
       - '照 locku 的 tetromino 螢幕保護（internal/saver/tetromino.go）：一個像素是 locku 的方塊 icon（nf-fa-square），2 欄 × 1 列；一格方塊一個像素；場地 12×24（task 3），空的地方畫 locku 的底；只看下一個方塊，放在一格：寬 6、高 4 像素的底（使用者 2026-11-16：NEXT 只看一個；2026-11-11 問過是高 4 寬 6），一個方塊一個像素、置中；放不正中時（三格寬的放在六格裡、一列高的長條放在四列裡）偏左、偏上。中間有一版是一格高 5、上下各放一個（Next 1、Next 2 合成一個），使用者看了改成只看一個'
-      - '放大：場地那一塊與右邊那一欄都放得下兩倍時（場地那一塊 48 欄、PLAYGROUND 裡 48 列，框裡 24 欄，PLAYGROUND 裡的高也放得下右邊那一欄），場地與那一格一起把一個像素畫成 2×2（4 欄 × 2 列），照 locku 的 fitScene；NEXT 的框跟著變高'
-      - '場地與接下來的方塊都沒有自己的灰框（使用者 2026-11-11：GAME 的 panel 就是遊戲本身，GAME 就是現在的 PLAYGROUND；panel 的框就是它的框）；NEXT 的框是放那一格的框（task 15），格子本身沒有框'
-      - 'PLAYGROUND 畫場地與右邊那一欄：NEXT 一格（6×4 像素），放下一個方塊；場地置中在左邊那一塊，那一格置中在自己的框裡。接下來的方塊只看一個（使用者 2026-11-16；第一版是四個，2026-11-11 起是兩個，NEXT 1、NEXT 2 各一格）'
-      - '窄寬時（tdp screen.5 的寬）PLAYGROUND 畫不下右邊那一欄，把那一格畫在場地右邊、隔一個像素，沒有框；玩的時候照樣看得到接下來的方塊'
+      - '放大：PLAYGROUND 裡放得下兩倍時（48 欄，次數那一列加 48 列，task 1），場地與那一格一起把一個像素畫成 2×2（4 欄 × 2 列），照 locku 的 fitScene；NEXT 的說明牌跟著變寬、變高'
+      - '場地與接下來的方塊都沒有自己的灰框（使用者 2026-11-11：GAME 的 panel 就是遊戲本身，GAME 就是現在的 PLAYGROUND；panel 的框就是它的框）；NEXT 的框是說明牌的框（task 15），格子本身沒有框'
+      - 'PLAYGROUND 畫場地，NEXT 說明牌畫一格（6×4 像素），放下一個方塊；場地置中在 PLAYGROUND 裡次數那一列下面（task 1），那一格置中在說明牌裡。接下來的方塊只看一個（使用者 2026-11-16；第一版是四個，2026-11-11 起是兩個，NEXT 1、NEXT 2 各一格）'
+      - '窄寬時（tdp screen.5 的寬）只畫 PLAYGROUND（task 1），PLAYGROUND 把那一格畫在場地右邊、隔一個像素，沒有框；玩的時候照樣看得到接下來的方塊'
       - '方塊的顏色照 locku（catppuccin-mocha）：I sky、O yellow、T mauve、S green、Z red、J blue、L peach。內容本身的顏色是領域的，app 可以自行決定（tdp P5）；不碰介面元素用的意義（tdp P4）'
-      - '場地、接下來的方塊與它們的框都是 PLAYGROUND 內容自己畫的，不是 popup（tdp F1）。PLAYGROUND 是畫面上唯一的 panel，一直有 focus，不會失焦淡化；被 popup 蓋住時跟著淡化'
+      - '場地與窄版的那一格是 PLAYGROUND 內容自己畫的，不是 popup（tdp F1）；寬版的那一格在 NEXT 說明牌裡。PLAYGROUND 是畫面上唯一拿得到 focus 的 panel，一直有 focus，不會失焦淡化；被 popup 蓋住時跟著淡化'
   - id: 3
-    spec: 69
+    spec: 74
     request: '真的可以玩的落塊消行遊戲；10 關，關卡指的是速度：到第 10 關之後不再加速，一直玩到遊戲結束或玩家離開。後來（使用者 2026-11-13）：改成 20 行一關，關卡開放到 15。再後來（使用者 2026-11-13）：原本第 10 關的速度換到第 15 關，中間關卡速度提升的差距變小。又後來（使用者 2026-11-14）：每一關幾行放到 Settings 裡面，預設 10 行，讓使用者自己設定'
     tdp: [tdp P5, tdp panel.12, tdp radio, tdp E2, tdp E3, tdp note.7, tdp F5, tdp note.6]
     remark:
@@ -71,14 +72,14 @@ tasks:
       - '每消 10 行升一關，幾行一關玩家可以在 Settings 改（使用者 2026-11-14：預設 10 行，讓使用者自己設定；2026-11-13 到 v0.2.0 是 20 行，再之前 10 行）；第 1–15 關每往下一格的時間：1000、866、754、660、572、497、433、372、319、274、232、196、163、130、100 ms：原本十關的曲線（1000 到 100 ms）拉長到十五關，原本第 10 關的速度是第 15 關的（使用者 2026-11-13：中間每一關加快的差距變小；中間的數值是 app 定的，照原本曲線的形狀在對數上內插），第 15 關一秒 10 行；第 15 關之後不再升、不再加速（使用者 2026-11-11；2026-11-13 改成 15 關）'
       - '一關幾行（使用者 2026-11-14：放到 Settings 裡面，讓使用者自己設定）：Settings 那一個 panel 的 PLAY 組（task 13、17）在 HINT 下面加一列 LEVEL UP，五個選項 every 5 lines、every 10 lines、every 15 lines、every 20 lines、every 25 lines，直接畫在 panel 上（tdp radio：五個以內的單選用 radio，一律直排）；Enter 選它，focus 不動，選的那一刻就生效、就存（tdp radio.3、panel.12）。說明（? 的「每一列」）the lines to clear for the next level, from the next game。能選哪幾個是 app 定的：5 的倍數到 25，五個剛好畫得下 radio；要更多再改成 select。App Log 記一筆 Success：A level is now 25 lines, from the next game（tdp note.7）'
       - '一關幾行是一局自己的：開局時照 Settings 定下，之後改 Settings 只管下一局；正在玩、暫停中與存起來的一局（task 16）照它開局時的。理由：關卡是從這一局消的總行數算的（1 + 行數 / 一關幾行），玩到一半換掉會讓關卡突然跳好幾關或往回掉，進度（task 18 的大字）也跟著亂跳'
-      - '存在設定檔（tdp E3，跟鍵、提示同一個 config.yaml，TETRU__CONFIG 覆寫，tdp E2）：lines_per_level: 5、10、15、20 或 25，沒寫是 10；寫不進去：選項回到原本的、開 error popup 說寫不進去與原因（跟提示一樣）；啟動時不是這五個之一：跟鍵讀不了一樣，問要不要把設定檔移開（tdp E3），移開之後是 10'
+      - '存在設定檔（tdp E3，跟鍵、提示同一個 config.yaml，TETRU__CONFIG 覆寫，tdp E2）：lines_per_level: 5、10、15、20 或 25，沒寫是 10；寫不進去：選項回到原本的、開 error popup 說寫不進去與原因（跟提示一樣）；啟動時不是這五個之一：用不了的值（tdp E3）：先備份設定檔，再把它寫回 10，跳 Warning toast（task 13 的做法）'
       - '碰到底之後 500 ms 才固定；那段時間裡移動、旋轉成功就重新算，最多重算 15 次，免得一直拖著不落'
       - '旋轉照 locku：方塊在自己的框裡轉。轉不過去時依序試往左 1 格、往右 1 格、往上 1 格，長條再試左右各 2 格'
       - '分數：一次消 1、2、3、4 行是 100、300、500、800 乘上當時的關卡；往下一格每一格 1 分、落到底每一格 2 分'
       - '新的方塊放不進場地，或固定時有一格還在場地上方，遊戲結束（照 locku）'
       - '名字是 tetru；不用別的遊戲的名稱、商標與音樂'
   - id: 4
-    spec: 72
+    spec: 74
     request: '遊戲的按鍵：h 左、l 右、j 下一格、d 左旋、k 右旋、Enter 快速向下；這是遊戲，要讓使用者好玩，跟 tdp 衝突就請 tdp 調整'
     tdp: [tdp K11, tdp K12, tdp K3, tdp P5, tdp M5, tdp panel.3, tdp screen.2, tdp menu.4, tdp K6, tdp panel.1, tdp M6, tdp K9, tdp panel.16, tdp M3, tdp note.5, tdp K5]
     remark:
@@ -88,14 +89,15 @@ tasks:
       - 'footer（tdp screen.2：Space:menu ?:help、模式自己的鍵、最後 Esc:<離開的動詞>）：d、k（旋轉）與 Enter（落到底）是對方塊做的事，寫成 d|k:rotate Enter:drop：兩個旋轉是一對方向相反、用一個動詞講的鍵（tdp M5），合成一項，使用者把它們與落到底改到哪個鍵（Enter 也算），60 欄時都放得下（tdp K11-20；tdp v1.2.7：Enter 上放了什麼都算 core key，不用進 footer，tetru 照樣放得下；tdp #14 之前寫成 d:rotate left k:rotate right，落到底改成字母時 60 欄放不下）；h、l、j 是移動，不寫，照 screen.2 的例子（Drag 寫 Enter:drop、不寫 j|k）。終端機窄、放不下的由 tgo 省略，Esc:pause 一定在'
       - '方向鍵照預設：h|j|k|l 就是 ←|↓|↑|→，u|d 就是 PgUp|PgDn（tdp K12），預設 ← 左、→ 右、↓ 往下、PgDn 左旋（跟 d）、↑ 右旋（跟 k）。使用者不能選方向鍵與 PgUp|PgDn，它們照這個模式的預設：動作改到別的鍵、或別的動作放到那個字母上，它們照樣做預設的事；PgUp 在 Gaming 沒有預設，不作用，使用者把動作放到 u 也不跟（tdp v1.2.7 K11、K12、K12-19，tdp #14 使用者選 A：左移改成 a，← 照樣往左）；原本「方向鍵跟著字母、字母改掉就不作用」'
       - 'Enter 在 Gaming 裡是落到底並固定：K11 的表的 Enter 在 app 自己的模式由 app 決定（tdp v1.2.6 起），照 tdp K3「對 focus 的東西做最直觀的動作」，Gaming 裡 focus 的是落下中的方塊，把它放到底就是最直觀的（跟 Drag mode 的 Enter 放下一樣）。Gaming 外 Enter 在 PLAYGROUND 上是開始一局或繼續（tdp K3：panel 沒有項目時，對整個 panel 做最直觀的動作）'
-      - 'Space 上放了動作時（task 13；tdp v1.2.11 K11、K11-27、screen.2）：footer 最前面、原本 Space:menu 的位置寫 Space:<動作>，tgo v1.2.12 自己寫：落到底是 Space:drop；旋轉之一在 Space 時照樣是一對（tdp M5），Space 那一半照左右的位置寫（Space|k:rotate、d|Space:rotate、Enter|Space:rotate；v1.2.11 只寫了 Space:<動作>，2026-11-16 回給 terminu，使用者選 A：照 M5 寫那一對、不用拆，tdp 下一版的 K11、screen.2、K11-27 補這句；拆成兩項的話 60 欄放不下 r:restart）；Enter 上沒有動作時不寫 Enter。60 欄時除了移動以外的每個鍵都放得下，不管其他鍵在哪：最寬是 Enter|Space:rotate ?:help x:drop r:restart q:quit Esc:pause，59 欄。移動不給 Space：Space:move right 在最前面時，其他鍵照預設就要 64 欄，tgo 從 Esc 前面收起，收掉 r:restart，那時沒有 Space menu，r 就看不到了（tdp K11：footer 放不下的 app 不提供 Space）'
+      - 'Space 上放了動作時（task 13；tdp v1.2.11 K11、K11-27、screen.2）：footer 最前面、原本 Space:menu 的位置寫 Space:<動作>，tgo v1.2.12 自己寫：落到底是 Space:drop；旋轉之一在 Space 時照樣是一對（tdp M5），Space 那一半照左右的位置寫（Space|k:rotate、d|Space:rotate、Enter|Space:rotate；v1.2.11 只寫了 Space:<動作>，2026-11-16 回給 terminu，使用者選 A：照 M5 寫那一對、不用拆，tdp v1.3.9 的 K11-27 與 M5 寫明了；拆成兩項的話 60 欄放不下 r:restart）；Enter 上沒有動作時不寫 Enter。60 欄時除了移動以外的每個鍵都放得下，不管其他鍵在哪：最寬是 Enter|Space:rotate ?:help x:drop r:restart q:quit Esc:pause，59 欄。移動不給 Space：Space:move right 在最前面時，其他鍵照預設就要 64 欄，tgo 從 Esc 前面收起，收掉 r:restart，那時沒有 Space menu，r 就看不到了（tdp K11：footer 放不下的 app 不提供 Space）'
       - '旋轉與落到底是對落下中的方塊做的事，在 footer；左右與往下一格是移動，不在 footer（見下面的 footer 那一條）。這些鍵都在 ?（tdp K6），不列在 Space menu（task 5）'
       - note: 'footer 寫 q:quit（使用者 2026-11-12：Gaming 模式中 footer 加入 q:quit）。q 是 core key，在任何模式裡都是進入 K9 的離開流程，不是 Gaming 自己的鍵；這裡只是把它寫在 footer 上。v1.2.4 的 screen.2 只准寫模式自己的鍵（2026-11-12 review），回報 tdp #13，使用者選 A，tdp v1.2.5 定案：app 自己的模式，footer 在 Space:menu ?:help 與最後的 Esc:<離開的動詞> 中間寫哪些鍵由 app 自行決定，模式裡能按的鍵都可以，core key 也可以（例：q:quit），每個鍵做的事照它在模式裡的作用（K11、screen.2、screen-36）。tgo v1.2.5：沒有 Do 的 ModeKey {Key: q, Desc: quit}'
         issue: tdp #13
+      - 'Mode.Name 是 Gaming：在模式裡正在做的事的 -ing 字、一個詞（tdp v1.3.9 K11-29、panel.3）'
       - '? 的寫法（tdp v1.2.8 K11、K12、M5）：字母改走以後照預設作用的方向鍵與 PgUp|PgDn，寫在它做的動作那一列、用 | 接在使用者選的鍵後面（a|← move left、g|↓ down a row）；在預設的字母上不寫（同一個鍵）；預設沒有作用的 PgUp 不寫。兩個旋轉在 footer 是一項 d|k:rotate，在 ? 一律分兩列（d rotate left、k rotate right；左旋改到 Enter 時 Enter|PgDn rotate left）：一項裡的 | 只用一種意思，一對裡接上做同一件事的鍵就拆成兩項（M5）；預設時也分兩列，? 的樣子不跟著設定變，也寫得出哪個往左、哪個往右（tdp #14）'
 
   - id: 5
-    spec: 72
+    spec: 74
     request: 'Space 暫停，並打開 Space menu；Space 不能改；暫停用 popup 顯示，不畫在遊戲裡（那是 locku 的限制，tetru 是獨立的 app）；玩的時候的 Space menu 不用列 h、l、j、k、Enter，連 d、k 都不用，應該是給 restart、save（使用者 2026-11-11）；後來使用者一度說列的確實是這個模式的鍵，再問為什麼 h、l、j、Enter 出現在裡面，選了重新打開 tdp #7（2026-11-11）；save 不給使用者操作，Gaming 中的 Space menu 只有 restart 和 quit（使用者 2026-11-12：save 存完直接 quit，玩到一半不小心按到 s 就慘了）。再後來（使用者 2026-11-16）：玩家可以自己在 Settings 把動作放到 Space，預設不變（task 13）'
     tdp: [tdp K5, tdp K11, tdp K4, tdp menu.4, tdp M2, tdp M7, tdp L1, tdp screen.7, tdp F1, tdp F6, tdp confirm, tdp K12, tdp K6, tdp screen.2, tdp M5, tdp toast, tdp K9, tdp K1, tdp K2, tdp P5, tdp M3, tdp panel.16, tdp note.5, tdp F4, tdp T1, tdp M6]
     remark:
@@ -105,7 +107,7 @@ tasks:
       - '遊戲只在 Gaming 裡、沒有任何 popup、終端機不比最低尺寸小時才走；toast 不是 popup，不擋'
       - '有沒有東西蓋在畫面上用 tgo App.Covered()（popup 開著、收起動畫播到一半、splash 開著都算，toast 不算；tgo #3 回報後 v1.2.3 加的）'
       - 'Esc 離開 Gaming＝暫停（tdp K4：Esc 是安全的出口，不會丟掉這一局）。只是離開模式，不跳 popup（使用者 2026-11-13：依照 tdp，第一下 Esc 是離開模式，遊戲變成暫停是對的，但不應該跳窗，應該就是 panel 1 focus 的樣子）：PLAYGROUND 回到模式外的樣子，模式名與外框顏色恢復，hint 是 Enter:resume，Enter 回到 Gaming；場地上不畫 PAUSED（使用者 2026-11-11：暫停不畫在場地上）。原本（2026-11-11 起）開 RESUME confirm（Paused: level 3, 25 lines, 12,340 points. / Go on with the game?），在上面按 Esc 就停在沒有 popup 的暫停，使用者 2026-11-13 覺得怪，拿掉'
-      - '暫停時 PLAYGROUND 的 Space menu 是一般的（tdp M2）：PANEL OPERATION 的 [Enter] Resume、[n]ew game、[x] End game，與 Global operation（換畫面、離開都在這裡）；沒有 Save（task 16）'
+      - '暫停時 PLAYGROUND 的 Space menu 是一般的（tdp M2）：PANEL OPERATION 的 [Enter] Resume、[n]ew game、[e]nd game，與 Global operation（換畫面、離開都在這裡）；沒有 Save（task 16）'
       - 'Tab、數字鍵在 Gaming 裡不暫停、不出聲：Tetru 畫面只有 PLAYGROUND 一個 panel，它們在模式外本來就不做事，在模式裡也不作用（照 tdp K11，模式不暫停 Tab 與數字鍵時它們照常作用：K2 的 Tab 在只有一個 panel 時回到同一個，K1 的數字鍵沒有那個號碼的 panel 時不作用，所以什麼都不做、不出聲）。原本暫停、跳 Info toast：Press [Esc] to leave Gaming first'
       - 'Space 預設打開 Gaming 的 Space menu。玩家在 Settings 把旋轉或落到底放到 Space 時（使用者 2026-11-16；tdp v1.2.11 K11、K5、menu.4、K11-27），Gaming 裡按 Space 做那個動作，沒有 Gaming 的 Space menu（tgo v1.2.12：有 Do、Keys 收 Space 的 ModeKey 就是）；動作停用時（堆到頂之後）按了不作用；menu 原本的兩列 [r]estart、[q]uit 本來就在 footer（task 4）；? 照樣列每個鍵，Space 列在模式的鍵裡；Esc 暫停之後 Space 照 K5 打開 PLAYGROUND 的 Space menu。原本（使用者 2026-11-11）Space 一直是 Space、Settings 不列它'
       - note: '（2026-11-13 起不跳 popup，下面是原本的 RESUME confirm 的根據）Esc 離開 Gaming 時接著開 RESUME confirm：v1.2.4 的 K11、K4 沒寫離開模式時能不能開 popup（2026-11-12 review），回報 tdp #9，使用者選 A，tdp v1.2.5 定案：離開 app 自己的模式時要不要跳 popup，app 可以自行決定（K11、K4、K11-3、K11-16）。要守的三點 tetru 都做到（TestEscPausesEnterResumes）：只跳一個 popup；跳出來時模式已經離開，PLAYGROUND 的模式名、外框顏色都恢復；RESUME 上按 Esc 是關掉它、留在模式外面（暫停），回到 Gaming 是 popup 的 Enter:resume。tgo v1.2.5 的 Mode.OnExit 在離開之後才跑'
@@ -117,34 +119,34 @@ tasks:
       - 'Gaming 是 app 自己的模式（tdp v1.2.6：P5 的開口，K11 的「app 自己的模式」）：玩遊戲是 tdp 的元件和規則都沒有的事（K11-17）；只由使用者的動作進入，PLAYGROUND 的 Enter（Play、Resume）、[n]ew game、PLAY 的 Enter、模式裡的 r，啟動時有存檔也只停在暫停（K11-18）；模式的鍵與 Space menu 只作用在遊戲上，最多離開模式，[q]uit 與 q:quit 是 core key q（K11-19）；除了 core key 與移動鍵，每個鍵都在 Space menu 或 60 欄時的 footer：60 欄時 footer 放得下 d|k:rotate、Enter:drop、r:restart，旋轉與落到底改到哪個鍵都放得下（task 4），r 也在 Space menu（K11-20）；一次只有這一個模式（K11-22）'
 
   - id: 6
-    spec: 67
+    spec: 74
     request: '每一筆分數記姓名；不用先填名字，直接進遊戲，結束時再問，不填預設就是 ANON'
     tdp: [tdp text, tdp input.6, tdp K3, tdp K4, tdp K9, tdp M6, tdp panel.1, tdp toast, tdp popup.1, tdp input.1, tdp input.2, tdp note.7]
     remark:
       - 'PLAYGROUND 上按 Enter 直接開始一局，不問名字（使用者 2026-11-11）'
-      - '一局值得記（有分數、擠得進前二十名，task 7）時，結束的時候開 text input（tdp text）問誰玩的：寫出分數（12,340 points: who played?），建議值是 ANON（tdp input.6：什麼都沒碰按 Enter 就用它）；打了名字就用那個名字，清空了也是 ANON；最多 16 個字。不值得記的局不問、不記：0 分的什麼都不說；有分數但擠不進前二十名的也一樣：[x] End game 與重新開始（Gaming 的 r、[n]ew game）先開 task 10 的 confirm，那裡就說了不記與原因，Enter 之後什麼都不說（原本 [x] End game 不問、事後跳 Info toast（tdp toast）說不記，review 2026-11-13 改）（使用者 2026-11-12：restart 沒有進排行榜不需要跳 info）'
-      - '怎麼結束就在哪裡問：堆到頂時等灰幕落完才問（玩家可能還在按 Enter 落方塊，一出來就問會被那個 Enter 直接收下 ANON）；灰幕落下時 Enter 與 [n]ew game 不作用，hint 也拿掉（tdp M6、panel.1），記下之後才回來。灰幕落完的那一刻先照建議值 ANON 記下，再問名字：問名字只是把名字放上去，Enter 把那一筆的名字換成打的字，沒打或清空就留 ANON；Esc 不改名（tdp input.1：值不變），hint 照 input.2 是 Enter:keep Esc:cancel。玩家看到的結果跟原本一樣：每一局都記，沒填或按 Esc 就是 ANON（使用者 2026-11-11）。[x] End game、[n]ew game 時，問名字就是那個動作的確認（標題 END GAME、NEW GAME，Enter:end、start），Esc 取消那個動作、回到遊戲（tdp K4）；離開 app 不問名字，還在玩的一局存起來下次接著玩（task 10、16）'
+      - '一局值得記（有分數、擠得進前二十名，task 7）時，結束的時候開 text input（tdp text）問誰玩的：寫出分數（12,340 points: who played?），建議值是 ANON（tdp input.6：什麼都沒碰按 Enter 就用它）；打了名字就用那個名字，清空了也是 ANON；最多 16 個字。不值得記的局不問、不記：0 分的什麼都不說；有分數但擠不進前二十名的也一樣：[e]nd game 與重新開始（Gaming 的 r、[n]ew game）先開 task 10 的 confirm，那裡就說了不記與原因，Enter 之後什麼都不說（原本 [e]nd game 不問、事後跳 Info toast（tdp toast）說不記，review 2026-11-13 改）（使用者 2026-11-12：restart 沒有進排行榜不需要跳 info）'
+      - '怎麼結束就在哪裡問：堆到頂時等灰幕落完才問（玩家可能還在按 Enter 落方塊，一出來就問會被那個 Enter 直接收下 ANON）；灰幕落下時 Enter 與 [n]ew game 不作用，hint 也拿掉（tdp M6、panel.1），記下之後才回來。灰幕落完的那一刻先照建議值 ANON 記下，再問名字：問名字只是把名字放上去，Enter 把那一筆的名字換成打的字，沒打或清空就留 ANON；Esc 不改名（tdp input.1：值不變），hint 照 input.2 是 Enter:keep Esc:cancel。玩家看到的結果跟原本一樣：每一局都記，沒填或按 Esc 就是 ANON（使用者 2026-11-11）。[e]nd game、[n]ew game 時，問名字就是那個動作的確認（標題 END GAME、NEW GAME，Enter:end、start），Esc 取消那個動作、回到遊戲（tdp K4）；離開 app 不問名字，還在玩的一局存起來下次接著玩（task 10、16）'
       - '標題寫這個 popup 做什麼（tdp popup.1、input.1）：堆到頂時是 KEEP SCORE（Enter:keep），內容 Game over, 12,340 points: who played?；原本寫 GAME OVER，那是發生了什麼、不是 popup 做什麼（2026-11-12 review）。名字有錯時錯誤訊息叫它 Name（標題寫的是動作，不是值的名字，tdp input）'
       - '一局還在玩時離開（q、Ctrl-C、關掉終端機）不問名字：這一局存起來下次接著玩，還不記分數（task 16）；存不起來時才記成 ANON（使用者 2026-11-11：不填預設就是 ANON）'
       - '原本 KEEP SCORE 上按 Esc 也記成 ANON，review 判 tdp 不清楚，回報 tdp #10（2026-11-12）。tdp 那邊回覆照現在的 tdp 就有答案、tdp 不改：用 issue 裡的 B，結束時先記、input 只改名字（上一條），Esc 不必帶「確認」的意思，P4、note.7 都不用開例外'
   - id: 7
-    spec: 73
+    spec: 74
     request: '分數記在 data 目錄，每一筆記時間、姓名、分數；玩家中途離開也算分數，記離開當下的分數；後來（使用者 2026-11-12）：中途離開時 app 自動存檔、不問，下次進來接著玩，不想繼續就 restart。再後來（使用者 2026-11-16）：Rank 要顯示每一筆的總 Line 數和一次消 1、2、3、4 個 Line 的次數'
     tdp: [tdp E2, tdp E3, tdp P5, tdp F5, tdp note.7, tdp note.6]
     remark:
       - '刪了就找不回來的紀錄是資料（tdp E3）：~/.tetru/scores.yaml，TETRU__DATA 覆寫（tdp E2）；檔案格式 app 可以自行決定（tdp P5）'
-      - '格式：scores 底下一筆一個 {time, name, score, lines, clears}；time 是 RFC 3339，照記下的順序附在最後；lines 是那一局消的總行數，clears 是一次消 1、2、3、4 行各幾次，寫成一行 [61, 28, 11, 15]（使用者 2026-11-16：Rank 要顯示，task 8）。v0.3.1 以前記的沒有 lines 與 clears，讀得回來、當作不知道（Rank 寫 -）；接著玩的一局是 v0.3.1 以前存的（task 16）時 clears 不知道，記下時只寫 lines。lines 是負的、clears 不是四個或有負的：讀不了，照 tdp E3 問要不要移開'
+      - '格式：scores 底下一筆一個 {time, name, score, lines, clears}；time 是 RFC 3339，照記下的順序附在最後；lines 是那一局消的總行數，clears 是一次消 1、2、3、4 行各幾次，寫成一行 [61, 28, 11, 15]（使用者 2026-11-16：Rank 要顯示，task 8）。v0.3.1 以前記的沒有 lines 與 clears，讀得回來、當作不知道（Rank 寫 -）；接著玩的一局是 v0.3.1 以前存的（task 16）時 clears 不知道，記下時只寫 lines。lines 是負的、clears 不是四個或有負的：用不了的值（tdp E3）：那一筆的 lines 或 clears 當作不知道；time、name、score 解不出來的那一筆拿掉；scores 不是清單時當作沒有紀錄。先用 KeepAside 備份 scores.yaml，成功了才重寫，跳 Warning toast，每一個記 WARN；備份做不出來就不重寫、跳 Error toast，這一次照樣用（task 13 的做法）'
       - '只留前二十名（使用者 2026-11-12：總收錄 20 個；問過，只留前 20 名）：檔裡最多 20 筆，記下新的一筆超過 20 筆時刪掉最後一名（分數最低；同分的晚的在後）。值得記的一局是有分數、擠得進前二十名（比第二十名高，或還不到 20 筆）；不值得記的不問名字、不記。讀到超過 20 筆的舊檔，畫面只列前二十名，下次記分時檔案才剪到 20 筆'
-      - '什麼時候記：一局結束、問了誰玩的之後（task 6）：堆到頂、[x] End game、[n]ew game 或 Gaming 的 r 結束還在玩的那一局。中途離開 app（q、Ctrl-C、連按兩次 Ctrl-C、關掉終端機）不記，那一局存起來下次接著玩（task 16），接著玩完才記；存不起來時才在離開時記成 ANON。原本中途離開就記成 ANON（使用者 2026-11-11），使用者 2026-11-12 改成存起來'
+      - '什麼時候記：一局結束、問了誰玩的之後（task 6）：堆到頂、[e]nd game、[n]ew game 或 Gaming 的 r 結束還在玩的那一局。中途離開 app（q、Ctrl-C、連按兩次 Ctrl-C、關掉終端機）不記，那一局存起來下次接著玩（task 16），接著玩完才記；存不起來時才在離開時記成 ANON。原本中途離開就記成 ANON（使用者 2026-11-11），使用者 2026-11-12 改成存起來'
       - '關掉終端機（SIGHUP）時 tgo 的 Run 正常回來（tgo #4 回報後 v1.2.3），main 在 Run 之後照樣記下還沒記的那一局'
       - '分數是 0 的那一局不記：一行都沒消、沒有往下或落到底，排行上只會多一列 0'
-      - '記下時在 App Log 記一筆（tdp note.7）；寫不進去開 error popup（tdp F5）；讀不了時照 tdp E3 問要不要移開（tgo MoveAside）'
+      - '記下時在 App Log 記一筆（tdp note.7）；寫不進去開 error popup（tdp F5）；讀不了（YAML 錯）時照 tdp E3 問要不要移開（tgo MoveAside）'
   - id: 8
-    spec: 73
+    spec: 74
     request: '排行改成另一個分頁 [R]ank。後來（使用者 2026-11-16）：Rank 也要顯示每一筆排名的總 Line 數和一次消 1、2、3、4 個 Line 的次數'
     tdp: [tdp panel.5, tdp screen.2, tdp screen.8, tdp K3, tdp K12, tdp M5, tdp color.2, tdp P4, tdp P5]
     remark:
-      - 'Rank 畫面只有一個 panel：[1] RANK，一般清單（tdp panel.5）：#（名次 1 到 20，數字靠右；使用者 2026-11-12：第一欄名次）、NAME（可截短，最少 6 格）、SCORE（數字靠右）、LINES、SINGLE、DOUBLE、TRIPLE、QUAD（數字靠右；使用者 2026-11-16：總行數與一次消 1、2、3、4 行的次數，名字跟 INFO 一樣，task 14）、TIME（2006-01-02 15:04）；欄放不下時照順序整欄拿掉：TIME、SINGLE、DOUBLE、TRIPLE、QUAD，LINES 最後（tdp panel.5：收的順序 app 標，名字永遠不收；次數先收常見的）。60 欄時 NAME 縮到 6 格，分數不到一百萬時 TIME 以外都放得下（使用者看過 60 欄的樣子選的名字），78 欄起看得到 TIME；v0.3.1 以前記的一筆沒有這些，寫 -（task 7）；只有一個 panel 的畫面，footer 沒有 Tab|1–N（tdp screen.2）'
+      - 'Rank 畫面只有一個 panel：[1] RANK，一般清單（tdp panel.5）：#（名次 1 到 20，數字靠右；使用者 2026-11-12：第一欄名次）、NAME（可截短，最少 6 格）、SCORE（數字靠右）、LINES 與一次消 1、2、3、4 行的次數四欄，標題是跟 PLAYGROUND 一樣的圖示 ▰▱▱▱、▰▰▱▱、▰▰▰▱、▰▰▰▰（數字靠右；使用者 2026-11-16：總行數與次數；2026-12-17：Rank 也改成圖示，task 14；原本是 SINGLE、DOUBLE、TRIPLE、QUAD）、TIME（2006-01-02 15:04）；欄放不下時照順序整欄拿掉：TIME、▰▱▱▱、▰▰▱▱、▰▰▰▱、▰▰▰▰，LINES 最後（tdp panel.5：收的順序 app 標，名字永遠不收；次數先收常見的）。60 欄時 NAME 縮到 6 格，分數不到一百萬時 TIME 以外都放得下（使用者看過 60 欄的樣子選的名字），71 欄起看得到 TIME（2026-12-17 標題換成圖示，欄窄了；原本 78 欄起）；v0.3.1 以前記的一筆沒有這些，寫 -（task 7）；只有一個 panel 的畫面，footer 沒有 Tab|1–N（tdp screen.2）'
       - '順序固定：分數高的在前，同分照時間早的在前（tdp panel.5 的「順序要固定」）'
       - '前三名整列的字上色（使用者 2026-11-12）：第一名 Yellow #f9e2af、第二名 Green #a6e3a1、第三名 Sky #89dceb；內容本身的顏色，app 可以自行決定（tdp P4、P5）'
       - 'cursor 停在前三名時照那個顏色反色（使用者 2026-11-12）：色塊的底是那一列的顏色，字 Base 粗體，右邊的箭頭同色；只用那一列自己的顏色。沒有 focus 時跟一般 cursor 一樣淡化，RANK 在模式裡時回到 Subtext1。原本 tdp color 規定 panel 的 cursor 一律 Subtext1，回報 tdp #8，使用者 2026-11-12 選 A：tdp v1.2.4 的 color.2（自己有顏色的列）、panel.5、color-27；tgo v1.2.4 的 Row.CursorColor 做到（v1.2.4-beta.2 起）'
@@ -167,39 +169,40 @@ tasks:
       - '分數、行數、關卡在滿行的那一刻就加：INFO 馬上跟著變，動畫中途離開，這幾行也照樣算'
       - '結束時方塊由上往下變灰 5 秒，照 locku（場地與 NEXT 一起），灰的留在畫面上，場地上不寫字'
       - '堆到頂時還在 Gaming 裡（使用者 2026-11-12：這不都還在 gaming 模式裡面，這是 app 自己要處理的問題，就算灰幕落完也都應該還在 gaming 模式）：玩的六個鍵沒有方塊可動，停用（tdp M6），r Restart 在記下之前也停用；Esc 照樣離開模式（沒有一局可以接著玩），之後的 popup 開在 PLAYGROUND 上。灰幕落完才用 popup 說結束：值得記的局（task 7）是問誰玩的 text input，標題 KEEP SCORE（task 6）；不值得記的局開 confirm（tdp F1、F6）：內容 Game over: no points, so nothing is kept.（擠不進前二十名的寫 Game over: 150 points, not in the best 20, so nothing is kept.），問句 Play again?，標題照 tdp confirm.2 寫 Enter 做的動作 PLAY。KEEP SCORE 上按 Enter 記下名字，那個動作的結果是離開 Gaming（模式名、外框恢復，tdp K11），回到 PLAYGROUND（hint Enter:play）；PLAY 上按 Enter 直接開下一局，還在 Gaming；兩個 popup 上按 Esc 都只關掉 popup、還在 Gaming（tdp K4：一次一層），再按一次 Esc 才離開，這時 r 可以開下一局。原本堆到頂那一刻就離開 Gaming；也曾經在 popup 上一個 Esc 就連模式一起離開（2026-11-12 review：違反 K4）'
-      - '[x] End game、[n]ew game 結束的，灰幕落完不再開 popup：結束是玩家自己選的，問名字時已經說了（task 10）'
+      - '[e]nd game、[n]ew game 結束的，灰幕落完不再開 popup：結束是玩家自己選的，問名字時已經說了（task 10）'
       - '動畫用 tgo App.Tick（README 的計時器），測試推得動'
       - 'tdp v1.2.6：怎麼結束、結束前顯示什麼是 app 的事，tdp 不要求跳 popup；tetru 照使用者的，灰幕落完在 Gaming 裡開 KEEP SCORE 或 PLAY（K11-21）。不管怎麼離開，模式名與外框顏色恢復，模式的 Space menu 與 ? 一起關掉（tgo v1.2.6 的 Panel.LeaveMode 會關）；離開時最多一個 popup（K11-16）；遊戲玩到哪裡不算要先問的東西（K11-23）'
 
   - id: 10
-    spec: 68
+    spec: 74
     request: '玩家可以中途結束、重新開始或離開，結束或離開時記下當下的分數；有一局在玩時按 q 先跳 confirm，記下分數，名字直接用 ANON（使用者 2026-11-11）。後來（使用者 2026-11-12）：要 quit 的時候正在遊戲，app 自動存檔，也不用問，下次進來使用者不想繼續直接 restart 就好。再後來（使用者 2026-11-13）：玩到一半不小心按到 r，就 restart 了，這不行'
-    tdp: [tdp M2, tdp M3, tdp M5, tdp M6, tdp F6, tdp text, tdp K9, tdp confirm, tdp popup.1, tdp K4, tdp input.1, tdp note.6, tdp F5, tdp M4, tdp P5, tdp K12, tdp T1, tdp note.7, tdp panel.16, tdp F4, tdp menu.4, tdp K11]
+    tdp: [tdp M2, tdp M3, tdp M5, tdp M6, tdp F6, tdp text, tdp K9, tdp confirm, tdp popup.1, tdp K4, tdp input.1, tdp note.6, tdp F5, tdp M4, tdp P5, tdp K12, tdp T1, tdp note.7, tdp panel.16, tdp F4, tdp menu.4, tdp K11, tdp K13]
     remark:
-      - '[x] End game（keep this score and stop）與 [n]ew game（start over from level 1）是 PLAYGROUND 的 panel operation（tdp M2、M3）；n、x 是領域熱鍵（tdp P5），不佔移動的字母'
-      - '有一局值得記時（task 7），兩個都先問誰玩的（task 6），那就是確認（tdp F6：哪些要確認 app 可以自行決定）：說出分數，Esc 取消。不值得記的局：[x] End game 與重新開始（Gaming 的 r、Space menu 的 Restart、暫停時的 [n]ew game）都先開 confirm（[x] End game 原本直接結束、事後跳 Info toast，review 2026-11-13 判違反 tdp F6：決定要確認的每次都確認，值得記的局問名字就是確認，不值得記的也要問）（使用者 2026-11-13：玩到一半不小心按到 r 就 restart 了，這不行；tdp F6：決定要確認的每次都確認，所以重新開始不管值不值得記，每次都先開一個 popup）：標題跟問名字的一樣（NEW GAME、END GAME），內容一句 Peach 的警告 This game ends, not kept: no points.（或 150 points, not in the best 20），問句 Start a new game? 或 End this game?，Enter:start 重開、Enter:end 結束，之後什麼都不說（task 6），Esc 回到遊戲，從暫停時的 Space menu 選的回到那個 menu（tdp F4、confirm.3）；從 menu 選的，答完（Enter 開新局、結束，或問名字記下）menu 跟著關掉（tdp T1：做完的事結束整疊 popup；使用者 2026-11-13：Enter 之後 popup 沒關、還卡著，要選 Enter 去 resume，不合理）。Gaming 的 Space menu 選 Restart 時 menu 先關掉才開 confirm，Esc 回到遊戲（使用者 2026-11-13：這反而很正常；tdp v1.2.10 K11：app 自己的模式裡開的 popup 取消後回到哪裡、menu 留不留，app 可以自行決定，見下面的 note）；開著時遊戲停著（popup 蓋住，task 5）。沒有一局在玩時 [x] End game 停用（tdp M6）'
+      - '[e]nd game（keep this score and stop）與 [n]ew game（start over from level 1）是 PLAYGROUND 的 panel operation（tdp M2、M3）；n、e 是領域熱鍵（tdp P5），不佔移動的字母。End game 原本是 x：tdp v1.3.9 的 K13-5 把 x 留給永久拿掉東西的動作，結束一局會記下分數、不是刪除，改成 e（End 的第一個字）'
+      - '有一局值得記時（task 7），兩個都先問誰玩的（task 6），那就是確認（tdp F6：哪些要確認 app 可以自行決定）：說出分數，Esc 取消。不值得記的局：[e]nd game 與重新開始（Gaming 的 r、Space menu 的 Restart、暫停時的 [n]ew game）都先開 confirm（[e]nd game 原本直接結束、事後跳 Info toast，review 2026-11-13 判違反 tdp F6：決定要確認的每次都確認，值得記的局問名字就是確認，不值得記的也要問）（使用者 2026-11-13：玩到一半不小心按到 r 就 restart 了，這不行；tdp F6：決定要確認的每次都確認，所以重新開始不管值不值得記，每次都先開一個 popup）：標題跟問名字的一樣（NEW GAME、END GAME），內容一句 Peach 的警告 This game ends, not kept: no points.（或 150 points, not in the best 20），問句 Start a new game? 或 End this game?，Enter:start 重開、Enter:end 結束，之後什麼都不說（task 6），Esc 回到遊戲，從暫停時的 Space menu 選的回到那個 menu（tdp F4、confirm.3）；從 menu 選的，答完（Enter 開新局、結束，或問名字記下）menu 跟著關掉（tdp T1：做完的事結束整疊 popup；使用者 2026-11-13：Enter 之後 popup 沒關、還卡著，要選 Enter 去 resume，不合理）。Gaming 的 Space menu 選 Restart 時 menu 先關掉才開 confirm，Esc 回到遊戲（使用者 2026-11-13：這反而很正常；tdp v1.2.10 K11：app 自己的模式裡開的 popup 取消後回到哪裡、menu 留不留，app 可以自行決定，見下面的 note）；開著時遊戲停著（popup 蓋住，task 5）。沒有一局在玩時 [e]nd game 停用（tdp M6）'
       - '離開流程（tdp K9：離開流程與問什麼，app 可以自行決定，可以直接離開）：不問。有一局在玩（玩著或暫停中）時先把這一局存起來（task 16），再離開；沒有一局在玩時直接離開（使用者 2026-11-12：要 quit 的時候正在遊戲，app 自動存檔，也不用問，下次進來不想繼續直接 restart）。有 popup 開著時（Space menu、?、confirm）照 tdp K9 先開 Quit tetru?，答 Enter 才存、才離開，Esc 回到 popup，什麼都沒存。存不起來：開 error popup Can''t save the game，路徑與原因，說連按兩次 [Ctrl-C] 一樣可以離開、分數記成 ANON（tdp M5：句子裡的鍵加方括號），不離開。原本是開 QUIT confirm、把分數記成 ANON（使用者 2026-11-11）'
       - note: 'Gaming 的 Space menu 選 Restart 開的 NEW GAME（confirm 或問名字）上 Esc 回到遊戲，不回 menu：review 2026-11-13 照 tdp v1.2.9 判違反 confirm.3、F4、T1、menu.4（task 5 同一點）；使用者覺得回到遊戲正常，2026-11-13 要求不發 GitHub、送給本機的 terminu session。使用者選 A，tdp v1.2.10 定案：app 自己的模式裡開出的 popup 屬於模式裡面，取消或關掉後回到模式還是回到開它的 Space menu、menu 要不要留在底下，app 可以自行決定（K11，F4、T1、confirm.3、menu.4 加了例外）；popup 本身照它的元件畫、照它的元件答。terminu-go v1.2.11 照舊：模式 menu 的列先關 menu 才跑 ModeKey.Do。tetru 選回到遊戲'
         issue: 本機 terminu session 2026-11-13
   - id: 11
-    spec: 40
-    request: '跟家族其他 app 一樣有 splash、version、help'
+    spec: 74
+    request: '跟家族其他 app 一樣有 splash、version、help。tdp E1：<app> update'
     tdp: [tdp S1, tdp S2, tdp S3, tdp S4, tdp S5, tdp E1, tdp E6, harness project.3, harness project.4]
     remark:
       - 'docs/icon.svg：U 框照 tdp principle/icon.svg，金色的字在框裡拼 T、E、T、R（框本身是 U），排法照 demou 的兩排兩個；用 kamonu 做的那一份（~/.kamonu/data/svg/tetru.svg，一個字 6×7 格、筆畫兩格粗），取代 harness 原本畫的 5×7 細字（使用者 2026-11-12：這個成員的 icon 已經用 kamonu 做好了）'
       - 'splash 的介紹：A falling-block game for the terminal'
+      - 'tetru update（tdp E1-9、E1-10）：terminu.SelfUpdate{App: tetru, Version: version.Version, Owner: vulcanshen, Tap: vulcanshen/tap, Source: git pull && make install}，它的回傳當 exit status；寫在 help 的用法裡。不認得的指令照 tdp E1：stderr 寫 tetru: Unknown command "<指令>"、空一行、用法，exit status 2'
   - id: 12
-    spec: 43
+    spec: 74
     request: '照家族的 repo 與發布方式'
     tdp: [tdp E3, tdp E4, tdp E6, tdp E7, harness project.2, harness project.3, harness project.4, harness project.5, harness project.6, harness project.7, tdp P5]
     remark:
-      - 'repo 照 harness project.3；README 兩份照 tdp E7 的 12 段'
+      - 'repo 照 harness project.3；README 兩份照 tdp E7 的 12 段：標題下面放 docs/icon.svg，置中、寬 128、alt tetru icon（tdp E7-4）；tetru update 寫在安裝段，跟移除放在一起（### Update and uninstall）'
       - '平台：macOS、Linux（WSL 也可以）與 Windows（使用者 2026-11-12：第一版就一起出 Windows 版）。要不要出 Windows 版，app 可以自行決定（harness project.3）；出的話照 harness project.2 打開範本的開關：.goreleaser.yaml 標著 Windows 的註解（windows 的執行檔、zip、scoop bucket）、release.yml 測試的 matrix 加 windows-latest、install.sh 的 WINDOWS=yes；另有 install.ps1、uninstall.ps1（harness project.3：怎麼寫 app 可以自行決定），照家族裡 ccdrawu 的寫法：執行檔裝在 %LOCALAPPDATA%\tetru 並加進使用者的 PATH，移除時逐一問要不要刪設定與資料'
       - 'Windows 上設定與資料的位置照 tdp E3：~ 是 %USERPROFILE%，設定 %USERPROFILE%\.config\tetru、資料 %USERPROFILE%\.tetru，不用 %APPDATA%；程式用 os.UserHomeDir，三個平台同一套算法。終端機要用 Windows Terminal（舊的主控台沒有 truecolor，tdp E4）'
       - 'GitHub 的 social preview：docs/social-preview.png（使用者 2026-11-12：social preview 還沒作），照家族其他成員的樣子（locku 的 social-preview）：640×320 黑底，上面是 docs/icon.svg 直接畫成 260×260，下面是 Tiny5 字型的 tetru（#cdd6f4）。tdp 沒管這張圖，家族成員都有；開 GitHub repo 後在 Settings 的 Social preview 上傳'
       - 'docs/social-preview.png：harness v1.2.2 的 project.3 寫明 docs/ 裡圖上沒寫的檔案由 app 自行決定（原本找不到根據，2026-11-12 review 回報 harness #1，使用者選 B，已關）'
   - id: 13
-    spec: 72
+    spec: 74
     request: '除了 Space 是暫停並打開 Space menu，其他的鍵都在 Settings 裡讓使用者自己設定。後來（使用者 2026-11-13）：Setting 不需要拆兩個 panel 去作設定，同一個 panel 分成兩個 section 就好。再後來（使用者 2026-11-16）：Space 也給玩家選，預設不變；Settings 每一列都可以選 Space（使用者想要的是 Space 落到底），選了按 Enter 後跳警告，或者 tgo 有沒有辦法在那個選項上就提示警告'
     tdp: [tdp panel.12, tdp select, tdp popup.7, tdp toast, tdp E2, tdp E3, tdp F5, tdp note.7, tdp K1, tdp K11, tdp K12, tdp P5, tdp M5, tdp popup.1, tdp screen.2, tdp K6, tdp panel.11, tdp note.6]
     remark:
@@ -210,36 +213,38 @@ tasks:
         issue: tdp #15
       - 'Settings 畫面只有一個 panel：[1] SETTINGS，一列一個值（tdp panel.12），分兩組（tdp v1.2.9 panel.12 的分組：標題 Overlay0、大寫，組裡的列多縮兩格，focus 跳過標題）：KEYS 與 PLAY（task 17 的提示開關、task 3 的一關幾行）；有分組就沒有表頭（原本的 ACTION、KEY 拿掉）。KEYS 一組：Move left、Move right、Down a row、Rotate left、Rotate right、Drop 各一列。沒有 Pause 那一列（使用者 2026-11-12：PAUSE 跟 Space menu 是兩件事；不需要 pause 鍵，使用 Esc 就好）：暫停是 Esc 離開 Gaming（tdp K4），Space 打開 Space menu，menu 開著遊戲停著是因為 Gaming 時開任何 popup 遊戲都停（task 5）'
       - 'Enter 在一列上打開 select（tdp select）：標題 KEY: <動作>，列出 a 到 z 與 Enter（旋轉與落到底再加 Space），不列 q、r（使用者 2026-11-12：不能用的鍵不要出現在選單裡；q 離開，r 是 Gaming 模式自己的 Restart，task 5；s 原本是 Save，Save 拿掉之後可以選），現在的鍵選著；選到別的動作在用的鍵，跳 Warning toast（tdp toast）：Can''t use [k] for Rotate left: it is Rotate right''s key（句子裡的鍵加方括號，tdp M5），鍵不變、不寫檔；其他的 Enter 確定就寫進設定檔，寫不進去 popup 不關、上面開 error popup（tdp popup.7），值不變。選了 Space 時再跳 Warning toast（tdp K11、K11-27；使用者 2026-11-16：選了按 Enter 後跳警告；select 不改，terminu 轉達使用者選 A）：[Space] is now <動作> while you play／For the menu, press [Esc] first，說出 Space 在 Gaming 裡改做什麼、要 menu 先按 Esc。Space 已經是別的動作的鍵時照上面跳 Can''t use [Space] for …、不設定（K11-14）'
-      - '列出的鍵（tdp K11：能選哪些由 app 決定）：小寫字母與 Enter，不列 q、r（上一條）；Space 只列在 Rotate left、Rotate right、Drop 三列（使用者 2026-11-16；tdp v1.2.11 K11：只由玩家自己選，預設不放），移動不列（task 4：60 欄的 footer 放不下）；Enter 與移動也能改，空出來的 h、j、l 可以給別的動作；單獨的 g 也能選，Gaming 沒有 g 開頭的組合（tdp v1.2.7 K11、K12、K11-25，tdp #14 使用者選 A；tgo v1.2.8 把單獨的 g 交給模式的鍵）；方向鍵不能選，照預設（task 4）。?、!、Esc、q、Ctrl-C、Tab、數字鍵不在選項裡，所以 K11-14、K11-25 選到不能用的鍵那一步不會發生（v1.2.7：只在 app 的選項裡有那個鍵時才做）；Space 在選項裡，已經有動作時照 K11-14 拒絕。設定檔裡的鍵不是小寫字母或 Enter、移動是 Space、或是 q、r、兩個動作同一個鍵，都算讀不了'
+      - '列出的鍵（tdp K11：能選哪些由 app 決定）：小寫字母與 Enter，不列 q、r（上一條）；Space 只列在 Rotate left、Rotate right、Drop 三列（使用者 2026-11-16；tdp v1.2.11 K11：只由玩家自己選，預設不放），移動不列（task 4：60 欄的 footer 放不下）；Enter 與移動也能改，空出來的 h、j、l 可以給別的動作；單獨的 g 也能選，Gaming 沒有 g 開頭的組合（tdp v1.2.7 K11、K12、K11-25，tdp #14 使用者選 A；tgo v1.2.8 把單獨的 g 交給模式的鍵）；方向鍵不能選，照預設（task 4）。?、!、Esc、q、Ctrl-C、Tab、數字鍵不在選項裡，所以 K11-14、K11-25 選到不能用的鍵那一步不會發生（v1.2.7：只在 app 的選項裡有那個鍵時才做）；Space 在選項裡，已經有動作時照 K11-14 拒絕。設定檔裡的鍵不是小寫字母或 Enter、移動是 Space、或是 q、r、兩個動作同一個鍵，都是用不了的值（下面）'
       - '設定是 app 自己的選項（tdp E3）：~/.config/tetru/config.yaml（$XDG_CONFIG_HOME/tetru），TETRU__CONFIG 覆寫（tdp E2）；keys 底下 move_left、move_right、down、rotate_left、rotate_right、drop。沒寫的照預設；設定檔裡其他的 key 寫回時留著（tdp E3）。改了在 App Log 記一筆（tdp note.7）'
-      - '設定檔讀不了（格式錯、鍵不能用、兩個動作同一個鍵）時照 tdp E3 問要不要移開（tgo MoveAside），移開就用預設的鍵；排行的檔也讀不了時接著問它'
+      - '設定檔讀不了（YAML 錯）時照 tdp E3 問要不要移開（tgo MoveAside），移開就用預設的鍵；排行的檔也讀不了時接著問它'
+      - '讀得進來、只是有用不了的值（tdp E3-28～32、E3-37）：一個鍵不能用（不是能選的鍵、移動是 Space）就換成那個動作的預設；兩個動作同一個鍵，不是預設的那個換回預設，換到不撞為止；keys 不是 mapping 就整組用預設；hint 不是 true 或 false 是 true（task 17）；lines_per_level 不是五個之一是 10（task 3）。先用 terminu.KeepAside 備份成 config.yaml.bak，成功了只把那幾個值改成預設、重寫，跳一個 Warning toast（N values in config.yaml did not fit），App Log 每一個記一筆 WARN（是什麼、換成什麼）；備份做不出來就不重寫、跳 Error toast 說原因，這一次用預設，WARN 照記（terminu.MisfitNotice、App.Notify）'
+      - '設定檔裡 tetru 不讀的 key（例：theme）不是用不了的值：不備份、不跳 toast，寫回時留著，每次啟動在 App Log 記一筆 INFO：Not read: <key> in ~/.config/tetru/config.yaml; delete it if you don''t need it（tdp E3-38）；keys 底下不認得的寫成 keys.<名字>'
       - '改了馬上生效：Gaming 的鍵、footer、? 與 INFO 寫的都是現在的鍵'
       - 'Gaming 的 Space menu 不列玩的鍵（task 5；tdp v1.2.4 K11：app 自己的模式的 Space menu 列什麼由 app 決定）；改了鍵之後，? 與提示（footer、KEYS）寫現在的鍵（tdp K11-14）'
       - note: 'tdp v1.2.6 的 K11 表加了 Enter 這一列（Enter 是 core key，使用者選的鍵不能是 core key、core key 不給使用者改）：Settings 可以選 Enter、Drop 能離開 Enter 不合 v1.2.6；Drop 改成字母後 60 欄的 footer 放不下它（K11-20）；Move left、Move right、Down a row 能不能改到 h、l、j 以外的字母，tdp 沒寫（K11 的移動照 K12、K11-20 的移動鍵）。2026-11-12 review 判不合，回報 tdp #14（使用者 2026-11-11：有衝突就發 terminu issue 吧）。暫時照現在的做法，等回覆；合 v1.2.6 的暫時做法是 Drop 固定 Enter、移動固定 h、l、j，會拿掉使用者要的改鍵，先不做。回覆（2026-11-13，terminu 轉達）：使用者選 A，tdp 本機 0c785d0 改了 K11、K12（新增 K11-25，改 K11-20、K12-19），還沒發版：app 自己的模式裡 Enter 與移動鍵也可以讓使用者改，移動改到的鍵還是移動鍵，空出來的字母可以給別的動作，方向鍵與 PgUp|PgDn 照預設。tetru 照它把方向鍵改成照預設（task 4），footer 把兩個旋轉合成 d|k:rotate（task 4）。tdp v1.2.7 發版（K11、K12；K11-25 新增，K11-14、K11-20、K12-19 改），也收了 tetru 回的四點（方向鍵照模式的預設、Enter 放什麼都算 core key、選不到的鍵不用查、單獨的 g）；升到 tgo v1.2.8，TODO(tdp #14) 拿掉。v1.2.7 的 review（2026-11-13）判 task 4、5、13 tdp 不清楚：字母改走以後照預設作用的方向鍵與 PgUp|PgDn 哪裡都沒寫；使用者選 B（寫在 ? 那個動作的那一列，用 | 接在使用者選的鍵後面，例 a|←），條文在 tdp 本機、還沒發版。tetru 照它寫了移動（a|←、g|↓）；兩個旋轉合成一列 d|k rotate，左旋改走時接上 PgDn 會讀成 Enter|PgDn|k 三個鍵，等 tdp 與 tgo 怎麼寫。tdp v1.2.8 定案（K11、K12、M5，M5-31 新增）：一項裡的 | 只用一種意思，一對要接上做同一件事的鍵就拆成兩項；tgo v1.2.9 加 ModeKey.Ref，旋轉在 ? 分兩列（task 4）；升到 tgo v1.2.9，TODO(tdp #14) 拿掉'
         issue: tdp #14
 
   - id: 14
-    spec: 73
-    request: '遊戲右下的 panel 分上下兩段：上面 Level、Lines、Score，下面操作方式；不叫 Manual。後來（使用者 2026-11-12）：INFO 裡的 level、lines、score 和下方的 manual 拆成兩個不同 block（之前用 panel 做，為了節省空間才那樣安排）。再後來（使用者 2026-11-16）：INFO 加消除的行數統計，總 Line 數和一次消 1、2、3、4 個 Line 的次數'
-    tdp: [tdp P5, tdp F1, tdp M5, tdp components.2, tdp screen.4, tdp menu, tdp panel.16, tdp K11]
+    spec: 74
+    request: '遊戲右下的 panel 分上下兩段：上面 Level、Lines、Score，下面操作方式；不叫 Manual。後來（使用者 2026-11-12）：INFO 裡的 level、lines、score 和下方的 manual 拆成兩個不同 block（之前用 panel 做，為了節省空間才那樣安排）。再後來（使用者 2026-11-16）：INFO 加消除的行數統計，總 Line 數和一次消 1、2、3、4 個 Line 的次數。又後來（使用者 2026-12-17）：Single、Double、Triple、Quad 換成圖示配數量，橫著放在 PLAYGROUND 上方，一列就好；窄版也加；Level、Lines、Score 一樣在右邊說明欄'
+    tdp: [tdp P5, tdp F1, tdp M5, tdp components.2, tdp screen.4, tdp menu, tdp panel.16, tdp K11, tdp panel.17, tdp L2]
     remark:
-      - 'NEXT 下面是兩個 PLAYGROUND 自己畫的框（task 15），內容 app 可以自行決定（tdp P5、F1）：INFO 與 KEYS。三個 NEXT 與 INFO 還是 panel 時擠在一個 panel 裡分兩段、中間一條虛線，現在是框，各自一個（使用者 2026-11-12）。名字照使用者說的不用 Manual：玩到哪叫 INFO，怎麼玩叫 KEYS'
-      - 'INFO：Level、Lines、Score、Single、Double、Triple、Quad 一行一個，label Overlay0、值 Lavender（task 1），框的高就是七行。Lines 是總行數；Single、Double、Triple、Quad 是一次消 1、2、3、4 行各幾次（使用者 2026-11-16：照 app 的說法是 Line；名字是使用者從 Single/Double/Triple/Quad、1 line…4 lines、×1…×4 裡選的，Rank 在 60 欄放得下，task 8；不用別的遊戲的商標，四行不叫 Tetris，task 3）。60×32 放得下是因為 NEXT 合成一格（task 1、2）。接著玩的一局是 v0.3.1 以前存的（task 16）：次數不知道，四行都寫 -，那一局也不再算（從中間開始算的次數跟 Lines 對不起來），記進排行時只記 lines（task 7）'
+      - 'NEXT 下面是兩塊說明牌（task 15；tdp panel.17），內容 app 可以自行決定（tdp P5、panel.17）：INFO 與 KEYS。三個 NEXT 與 INFO 還是 panel 時擠在一個 panel 裡分兩段、中間一條虛線，後來是 PLAYGROUND 裡自己畫的框，各自一個（使用者 2026-11-12）。名字照使用者說的不用 Manual：玩到哪叫 INFO，怎麼玩叫 KEYS'
+      - 'INFO：Level、Lines、Score 一行一個，label Overlay0、值 Lavender（task 1），說明牌的高就是三行。Lines 是總行數'
+      - '一次消幾行的次數（使用者 2026-12-17：Single、Double、Triple、Quad 換成圖示配數量，橫著放在 PLAYGROUND 上方，一列就好）：PLAYGROUND 的第一列，靠左、留一格，寫成 ▰▱▱▱ 7   ▰▰▱▱ 5   ▰▰▰▱ 4   ▰▰▰▰ 9：一次消 1、2、3、4 行各是一條四格的長條，亮幾格就是一次消幾行（▰ U+25B0、▱ U+25B1，使用者選的），空一格接數量（tdp L2：glyph 與後面的字之間一格）；▰ 是家族 icon 的金色 #f2b753、▱ 是 Surface2，數量 Lavender（現在玩到哪，跟 INFO 的值一樣）；前三個數量補到 3 格再空一格（tdp L2，task 1）。窄版也一樣，在 Level 那一列上面（task 1）。內容本身的符號與顏色，app 可以自行決定（tdp P5、panel.16）。原本（2026-11-16）是 INFO 裡的 Single、Double、Triple、Quad 四行（名字是使用者從 Single/Double/Triple/Quad、1 line…4 lines、×1…×4 裡選的；不用別的遊戲的商標，四行不叫 Tetris，task 3）。接著玩的一局是 v0.3.1 以前存的（task 16）：次數不知道，四個都寫 -，那一局也不再算（從中間開始算的次數跟 Lines 對不起來），記進排行時只記 lines（task 7）'
       - 'KEYS：一列一個鍵與它做什麼，照使用者在 Settings 設的鍵：移動左右、往下一格、左旋、右旋、落到底，再加 Space（menu）與 Esc（pause）（使用者 2026-11-12：暫停與 Space menu 是兩件事）；玩家把旋轉或落到底放到 Space 時（task 13），Space 寫在那個動作那一列，沒有 Space menu 那一列（Gaming 裡沒有 Space menu，task 5）；鍵名照 tdp M5（Enter、Space、Esc），鍵 Blue 跟 hint 一樣、說明是一般的字；鍵一欄 5 格，欄與欄之間兩格（tdp components.2）'
       - '只能讀，沒有 cursor、沒有鍵，也拿不到 focus（task 15）。它不取代 ?：每個鍵照樣在 ?'
   - id: 15
-    spec: 20
+    spec: 74
     request: '[T]ETRU 分頁的 panel 2、3、4（NEXT 1、NEXT 2、INFO）不要標數字，那邊不讓使用者 focus（使用者 2026-11-11 再說一次：還是可以被 focus，要移除）'
-    tdp: [tdp F1, tdp K1, tdp K2, tdp panel.1, tdp screen.1, tdp screen.2, tdp P5, tdp color.2, tdp panel.16]
+    tdp: [tdp F1, tdp K1, tdp K2, tdp panel.1, tdp screen.1, tdp screen.2, tdp P5, tdp panel.16, tdp panel.17]
     remark:
       - 'tdp 規定畫面上每個 panel 都標 [N]、Tab 與數字鍵都到得了（K1、K2、panel.1、screen.1），沒有只顯示、不取得 focus 的 panel，tgo 的 Panel 也沒有這個設定；2026-11-11 為此回報了 tdp #6，改成下面的做法之後使用者說關掉（2026-11-11，not planned）'
-      - '不用等 tdp #6：NEXT 1、NEXT 2、INFO 不當 panel，改成 PLAYGROUND 內容自己畫的框（tdp F1：panel 內容自己畫的框是內容，不是 popup，怎麼畫 app 可以自行決定；按鍵照它所在的 panel）。Tetru 畫面只剩 [1] PLAYGROUND：三個框沒有 [N]，Tab 與 2–9 到不了（沒有別的 panel），footer 沒有 Tab|1–N（tdp screen.2）'
-      - '框的樣子：細線 ┌─┐，Surface2，跟失焦的 panel 的框一樣（tdp color：失焦的框）：只給人看、拿不到 focus；上框左邊隔一段線寫名字，大寫、前後空一格、Overlay0（安靜的字），跟 panel 框上的字一樣不貼著角（tdp panel.1）。框的右邊離 PLAYGROUND 的框一格，跟 panel 內容左邊離框一格一樣'
-      - 'PLAYGROUND 的框包在右邊那一欄外面，多了 2 列（最低尺寸現在是 42×32，task 1）'
-      - 'PLAYGROUND 是 app 自己的內容（tdp v1.2.6 的 panel.16：tdp 的元件和規則裝不下的東西，玩到一半的遊戲）：框、[1] PLAYGROUND、hint、focus 與淡化照一般的 panel；內容怎麼畫是 app 的（場地、NEXT、INFO、KEYS 的框是內容，不是 popup，tdp F1）；模式外的鍵 [Enter] Play/Resume、[n]ew game、[x] End game 是 panel 的熱鍵、列在 Space menu，Enter 開一局或接著玩（panel-159、panel-160）'
+      - '中間（2026-11-11 到 2026-12-17）不用等 tdp #6：NEXT 1、NEXT 2、INFO 不當 panel，改成 PLAYGROUND 內容自己畫的框（tdp F1）'
+      - 'tdp v1.3.0 起有說明牌（tdp panel.17：只用來說明、沒有操作的 panel，拿不到 focus）：NEXT、INFO、KEYS 改成說明牌，在 PLAYGROUND 外面、右邊一欄（task 1）。Panel.Sign 是 SignLit（常亮，由 app 挑：玩的時候要一直看得清楚）；細線的框、label 不畫 [N]、Tab 與數字鍵到不了、footer 沒有 Tab|1–N（tdp screen.2）都是 lib 的；內容在 60×32 分到的大小裡整個放得下（MinWidth、MinHeight 給到內容的大小，task 1）'
+      - 'PLAYGROUND 是 app 自己的內容（tdp v1.2.6 的 panel.16：tdp 的元件和規則裝不下的東西，玩到一半的遊戲）：框、[1] PLAYGROUND、hint、focus 與淡化照一般的 panel；內容怎麼畫是 app 的（次數那一列與場地是內容，不是 popup，tdp F1）；模式外的鍵 [Enter] Play/Resume、[n]ew game、[e]nd game 是 panel 的熱鍵、列在 Space menu，Enter 開一局或接著玩（panel-159、panel-160）'
 
   - id: 16
-    spec: 73
+    spec: 74
     request: '把當前分數和 panel 1 已經落地的格子位置存起來；重新啟動後接著玩，地上的格子直接是白色，不用分色（使用者 2026-11-11；後來 2026-11-13：save 同時儲存方塊顏色，重新進來的時候原本方塊顏色要能夠還原）；這一局先不記排行，下次開 tetru 接著玩，讀回來就刪掉存檔（使用者選的）。save 和 quit 要分開：不需要作 save 給使用者操作，save 是 app 的背景行為；要 quit 的時候正在遊戲，app 自動存檔，也不用問，下次進來使用者不想繼續直接 restart 就好（使用者 2026-11-12）'
     tdp: [tdp E3, tdp E2, tdp P5, tdp F6, tdp K9, tdp note, tdp note.7, tdp M4, tdp K11, tdp F5]
     remark:
@@ -248,12 +253,12 @@ tasks:
       - '什麼時候存：離開 app 時有一局在玩（玩著或暫停中），就存起來再離開（task 10 的離開流程）；連按兩次 Ctrl-C、關掉終端機時，main 在 Run 結束後存（tgo v1.2.3 起關掉終端機 Run 照常回來）。沒有給使用者按的 Save：原本 Gaming 模式的 s 與暫停時的 [s]ave 是存檔並離開，使用者 2026-11-12 拿掉（玩到一半不小心按到 s 就離開了；save 歸 save、quit 歸 quit）'
       - '不問（tdp F6：哪些要確認 app 可以自行決定；存了這一局，沒有東西會丟）：寫好就離開，這一局不記排行（下次接著玩、結束時才記，同一局只記一筆）；App Log 記一筆 Success。寫不進去：開 error popup（tdp note）Can''t save the game，路徑與原因，不離開（task 10）；連按兩次 Ctrl-C 或關掉終端機時存不起來，就把分數記成 ANON（task 7）'
       - '啟動時有 game.yaml：接著那一局，停在暫停（PLAYGROUND 的 hint Enter:resume），一關幾行、關卡、行數、分數、次數照存的（不照現在的 Settings），地上的格子照存的方塊上色，跟離開時一樣（使用者 2026-11-13；v0.1.0 存的 # 畫成白色 #ffffff），方塊從新的一袋來。讀進來就刪掉 game.yaml（使用者選的），之後跟一般的一局一樣結束、記分；App Log 記一筆 Info（tdp note.7）'
-      - 'game.yaml 讀不了（YAML 錯、列數或寬度不對、有 . I O T S Z J L # 以外的字、關卡不在 1 到 15、行數或分數是負的、lines_per_level 不到 1、clears 不是四個或有負的）：照 tdp E3 用 tgo App.MoveAside 問要不要移成 game.yaml.bak，Enter 移開、從沒有存檔開始，Esc 離開；設定、排行的檔也讀不了時排在它們後面問。讀進來之後刪不掉：開 error popup Can''t remove the game saved，說下次啟動還會再接一次'
+      - 'game.yaml 讀不了（YAML 錯）：照 tdp E3 用 tgo App.MoveAside 問要不要移成 game.yaml.bak，Enter 移開、從沒有存檔開始，Esc 離開；設定、排行的檔也讀不了時排在它們後面問。讀得進來、只是有用不了的值（tdp E3）：一個欄位一個欄位換成預設：lines_per_level 不到 1 是 20、關卡不在 1 到 15 是 1、行數或分數是負的是 0、clears 不是四個或有負的當作不知道；列數不對整個 stack 清空，一列寬度不對或有 . I O T S Z J L # 以外的字清空那一列。先 KeepAside 備份，成功了才重寫、跳 Warning toast，備份做不出來就不重寫、跳 Error toast（task 13 的做法）。讀進來之後刪不掉：開 error popup Can''t remove the game saved，說下次啟動還會再接一次'
       - '存了的一局，main 在 Run 結束後不再存一次、也不記成 ANON（task 7）'
       - note: '原本 [s]ave 存好就離開 app、不進 K9 的離開流程，review 判 tdp 不清楚（2026-11-12）。使用者 2026-11-12 把 Save 拿掉、改成離開時自動存：存檔在 K9 的離開流程裡，不再有 panel 或模式的動作直接離開 app，這一點不用 tdp 回答了'
         issue: tdp #11
   - id: 17
-    spec: 64
+    spec: 74
     request: '「提示」功能：第 5 關以下都有，第 6 關開始消失；方塊落下的樣子：背景的黑格子會變成落下的樣子，用淺一點的灰色呈現，就是使用者如果在這個點按下 Enter，會落地成怎樣的樣子的提示（使用者 2026-11-12）。後來：改成 Settings 裡面的一個開關的項目，預設打開；打開的時候就都會有，不再是第五關前自己有（使用者 2026-11-13）'
     tdp: [tdp P5, tdp panel.16, tdp panel.12, tdp checkbox, tdp E2, tdp E3, tdp note.7, tdp F5, tdp note.6]
     remark:
@@ -261,19 +266,19 @@ tasks:
       - '畫法：正在掉的方塊按快速落下（預設 Enter，task 13 可以改鍵）會落定的那四格，在場地的底上用 Overlay0 #6c7086 畫同一個方塊 icon（nf-fa-square）：比底的 Surface0 #313244 亮，比結束灰幕的 Overlay1 #7f849c 暗一點（使用者 2026-11-12：原本的 Surface2 #585b70 再淡一點，用 Overlay0），也不是任何一種方塊的顏色；正在掉的方塊蓋在它上面，已經落到那裡時就看不到'
       - '開關打開時每一關都畫（使用者 2026-11-13：不再是第五關前自己有；原本 2026-11-12 是第 1–5 關有、第 6 關起不畫），關掉就都不畫；消行動畫中（方塊停在最上面等）與結束後不畫；暫停時照樣畫'
       - '開關（使用者 2026-11-13：Settings 裡的一個開關，預設打開）：Settings 畫面那一個 panel（task 13）在 KEYS 那一組下面加一組 PLAY（tdp panel.12 的分組）；一列 HINT，一個開關的 checkbox 直接畫在 panel 上（tdp checkbox：一個開關在原地翻，沒有 Select all），選項的字 where a drop lands，說明（? 的「每一列」）a lighter grey where a drop would set the piece。Enter 在原地翻（hint Enter:toggle），翻的那一刻就生效、就存（tdp panel.12）；回到遊戲就照新的開關畫。App Log 記一筆 Success：The hint is now off（tdp note.7）'
-      - '存在設定檔（tdp E3，跟鍵同一個 config.yaml）：hint: true 或 false，沒寫是打開；寫不進去：開關翻回原本的樣子，開 error popup 說寫不進去與原因（跟鍵寫不進去一樣，tdp E3）；啟動時 hint 不是 true 或 false：跟鍵讀不了一樣，問要不要把設定檔移開（tdp E3），移開之後打開'
+      - '存在設定檔（tdp E3，跟鍵同一個 config.yaml）：hint: true 或 false，沒寫是打開；寫不進去：開關翻回原本的樣子，開 error popup 說寫不進去與原因（跟鍵寫不進去一樣，tdp E3）；啟動時 hint 不是 true 或 false：用不了的值（tdp E3）：先備份設定檔，再寫回 true（打開），跳 Warning toast（task 13 的做法）'
       - 'PLAY 是 Settings 那一個 panel 的第二組，不另開 panel（使用者 2026-11-13：同一個 panel 分成兩個 section 就好；tdp v1.2.9 panel.12）。中間有一段是另一個 panel [2] PLAY：tdp v1.2.8 的一列一個值的 panel 不能分組（tdp #15），開關不是一個動作的鍵，放不進表頭是 ACTION、KEY 的 KEYS'
       - '跟著方塊左右移動、旋轉、往下隨時改；寬窄兩種排法都一樣'
   - id: 18
-    spec: 70
+    spec: 74
     request: '場地左右兩邊的空白放關卡數字：每一次過關都來一個從下到上的特效，結束後關卡數字顯示在左右兩邊；隨著遊戲過程，數字有 0~100% 的特效；過關時再從下到上轉場換成下一關的數字；只放一個字，第十關顯示 A（使用者 2026-11-13）。看了做好的之後：升關效果太小了；空間夠放 10，先放 10 看看；窄寬的時候數字可以大一點（使用者 2026-11-13）。再後來：關卡開放到 15，剛好到 F，這樣寬窄都可以；滿關後的呼吸不要用白色配 lavender，太干擾，lavender 和原本背景中間找一個顏色，三個顏色互換（使用者 2026-11-13）。又後來：字太高，上下各佔 4 格就好，現在只佔 2 格；每一關的數字都要有呼吸動畫，第 15 關直接換成金色、一樣呼吸；轉場加點顏色，過關那一次落下的方塊是什麼顏色，轉場就用那個顏色（使用者 2026-11-13）。看了之後：呼吸太頻繁了，等於一直在閃（使用者 2026-11-13）。再後來：呼吸效果換掉，變成波浪效果，一直由下往上，方塊背景和 lavender 中間那個顏色，一個 wave 一個 wave 地從下往上（使用者 2026-11-13）。又：為什麼在寬版的時候 10 以上還是 A–F？寬版應該就是 10–15（使用者 2026-11-13）。又：窄寬的時候 11 顯示 11，12 卻變成 C（使用者 2026-11-13）。再後來：波浪的三 row 是同一個顏色，讓這三 row 也有深淺差異（使用者 2026-11-16）'
     tdp: [tdp P5, tdp panel.16, tdp P4, tdp E5, tdp L4, tdp K11]
     remark:
       - 'PLAYGROUND 是 app 自己的內容，內容怎麼畫、它的符號與顏色 app 可以自行決定（tdp panel.16、P5）；關卡數字、進度與特效都是遊戲的內容，不是 tdp 的介面元素，不碰 P4 管的意義'
-      - '畫法：用場地同一個方塊 icon（nf-fa-square，一個 2 欄 × 1 列）拼 3×5 的字，字的一格橫向 sx 個 icon、直向 sy 列；sy 是場地的高上下各留 4 格（場地的格子；放大時一格是 k 列）之後放得下的最大（24 列時是 3，字 15 列高；使用者 2026-11-13：太高，原本上下只留 2 格），sx 取窄的那一邊放得下的最大（字寬加一個 icon 不超過那一邊），最多跟 sy 一樣（使用者 2026-11-13：窄寬的時候數字大一點，所以窄的時候字是瘦長的）。左右各一個，離場地一樣遠（至少隔一個 icon），上下置中在場地旁；跟場地的 icon 排在同一條格線上。連一個 icon 寬的字都放不下（65 欄以下，與窄寬的排法）就不畫'
+      - '畫法：用場地同一個方塊 icon（nf-fa-square，一個 2 欄 × 1 列）拼 3×5 的字，字的一格橫向 sx 個 icon、直向 sy 列；sy 是場地的高上下各留 4 格（場地的格子；放大時一格是 k 列）之後放得下的最大（24 列時是 3，字 15 列高；使用者 2026-11-13：太高，原本上下只留 2 格），sx 取窄的那一邊放得下的最大（字寬加一個 icon 不超過那一邊），最多跟 sy 一樣（使用者 2026-11-13：窄寬的時候數字大一點，所以窄的時候字是瘦長的）。左右各一個，離場地一樣遠（至少隔一個 icon），上下置中在場地旁；跟場地的 icon 排在同一條格線上。連一個 icon 寬的字都放不下（64 欄以下，與窄寬的排法）就不畫'
       - '進度（使用者選的：由下往上填色）：字先畫成場地的底色 Surface0 #313244；這一關消了幾行（Lines 除以這一局一關幾行的餘數，task 3），就從下往上亮那個比例（字的列數乘上比例，四捨五入），Lavender #b4befe（INFO 裡 Level 的值也是這個顏色，也不是任何一種方塊的顏色）；消到升關的那一行時，還沒換字之前整個字亮滿。亮的部分會呼吸（使用者 2026-11-13：每一關都要有呼吸動畫），沒亮的部分停在底色（2026-11-13 起是波浪，見下面）'
       - '過關（使用者選的：遊戲不停，只掃兩邊；使用者 2026-11-13：效果太小，改大）：消行的特效做完、關卡變了，一段方塊色（場地高的五分之一、至少 2 列）下面拖三段由那個顏色漸暗到底色的尾巴（每段場地高的十分之一），顏色是消掉這一關最後那幾行的方塊的顏色（使用者 2026-11-13：原本白色，加點顏色，用過關那一次落下的方塊的顏色），尾巴是它與底色之間的四分點（跟消行的白色淡出一樣算法），橫跨兩邊整片（離場地那一個 icon 留空），從場地的底往上掃到頂，800 ms；掃過的地方換成下一關的字（從 0% 開始），上面還是亮滿的舊字。照常操作；Esc 暫停、popup 蓋住時跟著遊戲一起停'
-      - '字：1–9；第 10–15 關兩邊放得下兩個字時畫 10–15，放不下時畫 A–F（使用者 2026-11-13：開放到 15，剛好到 F，這樣寬窄都可以；寬版應該就是 10–15。之前把它讀成寬窄都畫 A–F，是讀錯了）。兩個字是一個兩格寬的 1（沒有底座）、空一格、再一個字（0–5，11 的第二個 1 也是窄的），共 6 格寬（11 是 5 格）；10–15 都照 10 的寬（6 格）決定放不放得下、算 sx，所以同一個寬度下第 10 關以後全是兩個字或全是字母，筆畫一樣粗（使用者 2026-11-13：窄的時候 11 顯示 11、12 卻變成 C，因為 11 比較窄，74、76 欄放得下它、放不下其他的），10–15 的筆畫比 1–9 細；每邊 7 個 icon 以上才放得下，也就是 78 欄起，76 欄以下是 A–F。A–F 與 1–9 都 3 格寬，放得下 1 就放得下 F'
+      - '字：1–9；第 10–15 關兩邊放得下兩個字時畫 10–15，放不下時畫 A–F（使用者 2026-11-13：開放到 15，剛好到 F，這樣寬窄都可以；寬版應該就是 10–15。之前把它讀成寬窄都畫 A–F，是讀錯了）。兩個字是一個兩格寬的 1（沒有底座）、空一格、再一個字（0–5，11 的第二個 1 也是窄的），共 6 格寬（11 是 5 格）；10–15 都照 10 的寬（6 格）決定放不放得下、算 sx，所以同一個寬度下第 10 關以後全是兩個字或全是字母，筆畫一樣粗（使用者 2026-11-13：窄的時候 11 顯示 11、12 卻變成 C，因為 11 比較窄，74、76 欄放得下它、放不下其他的），10–15 的筆畫比 1–9 細；每邊 7 個 icon 以上才放得下，也就是 77 欄起，76 欄以下是 A–F（2026-12-17 右邊那一欄改成說明牌，窄了一欄，原本是 78 欄起）。A–F 與 1–9 都 3 格寬，放得下 1 就放得下 F'
       - '波浪（使用者 2026-11-13：呼吸效果換掉，變成波浪，一直由下往上）：字亮的部分上面，一段往底色走的顏色，高一個字的格子（sy 列；24 列的場地是 3 列）。最前面（最上面）那一段從字的顏色往底色走三分之二（Lavender 的是 #5d6182，F 的金色是 #715e49），下面兩段越來越淡，回到字的顏色：往底色走一半（#7378a1、#92754c）、三分之一（#888fc0、#b28b4e）；sy 列從前往後分成這三段，分不平時前面的段多一列（3 列時一列一段，2 列只有前兩段，1 列只有最前面那一段）（使用者 2026-11-16：三 row 都是同一個顏色，讓它們也有深淺差異；跟過關的掃帶一樣，前面最濃、後面拖著漸淡的尾巴。先做成一半、三分之一、六分之一，看了之後：整體再深一點，每一段多往底色走六分之一）。原本（2026-11-13）整段都是字的顏色與底色正中間。波浪從字的腳底下往上走到過了字頂，2 秒走完，走出去的同時下一個從腳底下進來，一個接一個；亮的部分其餘照字的顏色，沒亮的部分停在底色、波浪不經過（跟呼吸一樣只在亮的部分）；只在玩的時候走，暫停、結束時停下來，整個是字的顏色。之前（都是使用者 2026-11-13 改掉的）：只有最後一關的心跳（每 1000 ms 撲通兩下，到底色），每一關都有的心跳（太頻繁、一直在閃），4 秒一次的慢呼吸（亮、中間、底色輪替）。顏色沒有白色（使用者 2026-11-13：白色太干擾）。波浪多快、多高是動畫本身，app 可以自行決定（tdp P5）'
       - '最後一關（MaxLevel，15，窄的時候 F）一出來就亮滿，之後沒有進度，金色 #f2b753（使用者 2026-11-13：第 15 關直接換顏色，給它金色；這是家族 icon 上字的金色），中間色 #92754c；一樣有波浪，波浪最前面是 #715e49，下面兩段是 #92754c、#b28b4e'
       - '開局與 restart：掃一次帶出 1，用第一個方塊的顏色（還沒有方塊落下，用正要落下的那一個），上一局的字被掃掉；接著上次存的那一局時直接畫出那一關與它的進度，不掃；還沒開過局時不畫'

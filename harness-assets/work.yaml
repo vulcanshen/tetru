@@ -1,51 +1,57 @@
 tasks:
   - id: 1
-    spec: 73
+    spec: 74
     implementation: |
       三個畫面（tgo Screen，Name、Key、Desc）：Tetru（T，the game）、Rank（R，the scores, best first）、Settings（S，the keys to play with）；
       tgo 畫最上面的畫面 chip 列與下面的線，T、R、S 是 global 熱鍵，global operation popup 裡也列出來
-      Tetru 畫面只有一個 panel [1] PLAYGROUND，佔滿 panel 區（沒有 Screen.Layout）；右邊一欄由上而下 NEXT（task 2）、INFO、KEYS（task 14）是 PLAYGROUND 的 body 畫的框（task 15）
-      PLAYGROUND 裡分成左邊場地那一塊與右邊那一欄（ui split）：右邊那一欄固定 24 欄（INFO 的框 23 欄與離 PLAYGROUND 的框一格），放大兩倍時 27 欄（框 26 欄），場地那一塊拿剩下的
-      （PLAYGROUND 裡 58 欄 34｜24、75 欄 51｜24、148 欄 124｜24）；NEXT 的框 6 列（放大時 10 列），從 PLAYGROUND 裡第一列起，INFO 的框 9 列，KEYS 的框拿剩下的到最後一列（60×32 時 8 個鍵下面空兩列）
-      Level、Lines、Score 在 INFO（task 14）；場地那一塊裡只有場地；沒有 statusbar
+      Tetru 畫面的 Panels 是 [1] PLAYGROUND 與三塊說明牌 NEXT、INFO、KEYS（tgo Panel.Sign，task 15）；Screen.Layout 是 ui screenLayout：說明牌一欄固定 23 欄（ui sideW），放大兩倍時 26 欄，
+      PLAYGROUND 拿剩下的（60 欄 37、77 欄 54、150 欄 127）；NEXT 6 列（放大時 10 列）從最上面起，INFO 5 列，KEYS 拿剩下的到最下面（60×31 時 8 個鍵下面空七列）
+      PLAYGROUND 的 body：次數一列（task 14）、空一列、場地，整塊在 body 的正中間（ui headed）；次數那一列靠左、留一格，放不下時拿掉那一格
+      Panel.MinWidth、MinHeight：PLAYGROUND 37 × 28（ui playMinW；框、次數那一列與空一列、場地），說明牌 23 欄、高是各自的內容加框（NEXT 6、INFO 5、KEYS 10）；60 欄時兩邊都在最小，tgo 跳 Info toast（NEXT is at its minimum width）
+      移動線（tgo v1.3.12 App.Lines、App.OnLines）：> < + - = 與 menu 的列都是 tgo 的；啟動時 state.Read 把 state.yaml 的 lines 讀進 App.Lines；OnLines（ui keepLines）用 state.WriteLines 寫回，
+      空的就拿掉 lines（= 之後），寫不進去回 Error toast Can't write state.yaml: <原因>
+      state.yaml（internal/state）：TETRU__STATE，不然跟 config.yaml 同一個資料夾；改的時候以 map 讀進整個檔、只換 lines，先寫暫存檔再改名，0644；沒有檔又沒東西可寫時不建檔
+      state.yaml 讀不了（YAML 錯）：tgo App.MoveAside，排在設定、排行、存檔之後；lines 解不出來：ui fit 用 terminu.KeepAside 備份、state.WithoutLines 拿掉 lines 重寫，terminu.MisfitNotice 跳 Warning toast（1 entry in state.yaml did not fit）；
+      不認得的 key 每次啟動記 INFO Not read: <key> in <路徑>
+      Level、Lines、Score 在 INFO（task 14）；沒有 statusbar
       啟動時（tgo App.Start）用 tgo App.Focus 把 focus 放到 [1] PLAYGROUND
-      最低尺寸 42×32（tgo App.MinWidth、MinHeight；高照窄寬的 27 列與右邊那一欄的 25 列裡高的那一個）；比它小時 tgo 只畫名稱、needs a terminal of at least 42×32、Press [Ctrl-C] twice to quit
-      窄寬的門檻 60（tgo Screen.NarrowBelow）：42–59 欄 PLAYGROUND 不畫右邊那一欄，自己在場地上面寫兩行
-      Level: 1   Lines: 0（Level 補到 2 格）與 Score: 0，空一行再畫場地，場地右邊畫放下一個方塊的那一格、沒有框（task 2）
+      最低尺寸 42×31（tgo App.MinWidth、MinHeight：ui minW、minH）；比它小時 tgo 只畫名稱、needs a terminal of at least 42×31、Press [Ctrl-C] twice to quit
+      窄寬的門檻 60（tgo Screen.NarrowBelow）：42–59 欄 tgo 只畫 PLAYGROUND；PLAYGROUND 在場地上面寫兩列：次數（task 14）與 Level: 1   Lines: 0    Score: 0（ui statsRow：Level 補到 2 格、Lines 補到 3 格，Score 不補），
+      場地右邊畫放下一個方塊的那一格、沒有框（task 2）
       tdptest 在每一格畫面量每一列等於終端機寬度（tdp L4）；版面的測試在 icon 與 powerline 符號 1/1、2/1、2/2 格下各跑一次（tdp E5）
-    test: [TestTetruScreen, TestScreensSwitchOnTRS, TestNarrowDrawsTheBoxesWithNoFrames, TestLeastSizeIsTheGameAlone, TestPictureGrowsTwiceOnALargeTerminal, TestStatsInInfo, TestTheClearsInInfo, TestFirstLaunch]
+    test: [TestTetruScreen, TestScreensSwitchOnTRS, TestNarrowDrawsPlaygroundAlone, TestLeastSizeIsTheGameAlone, TestPictureGrowsTwiceOnALargeTerminal, TestStatsInInfo, TestTheClearsOverTheField, TestTheLineIsKept, TestBrokenState, TestPathIsBesideTheSettings, TestWriteThenRead, TestLinesThatCantBeRead, TestFirstLaunch]
   - id: 2
-    spec: 73
+    spec: 74
     implementation: |
       PLAYGROUND 的 body 自己畫（tgo Body），場地與那一格從同一張 19×24 像素的圖切出來；一個像素是 nf-fa-square（U+F0C8），icon 佔一格時後面補一個空白，所以一個像素 2 欄 × 1 列
       圖：場地 12×24（task 3），沒有框，空的地方畫像素，#313244（locku 的底）；隔一個像素是一格寬 6、高 4 像素的底、沒有框；
       下一個方塊置中畫在那一格（game.Queue 是 1；三格寬的放不正中偏左，一列高的長條偏上），一個方塊一個像素
       方塊的顏色：I #89dceb、O #f9e2af、T #cba6f7、S #a6e3a1、Z #f38ba8、J #89b4fa、L #fab387
-      PLAYGROUND 畫場地（左邊 12 像素），置中在場地那一塊；右邊那一欄的 NEXT 框裡畫那一格（右邊 6 像素、4 像素高），置中（task 15）
+      PLAYGROUND 畫場地（左邊 12 像素），置中在次數那一列下面（task 1）；NEXT 說明牌（ui sign，tgo Body）裡畫那一格（右邊 6 像素、4 像素高），置中（task 15）
       窄寬（42–59 欄）時 PLAYGROUND 畫整張圖，場地右邊隔一個像素是那一格，沒有框
-      場地那一塊放得下 48 欄、PLAYGROUND 裡放得下 48 列、框裡放得下 24 欄、PLAYGROUND 裡的高放得下右邊那一欄時，場地與那一格一起把一個像素畫成 2×2，NEXT 的框跟著變高；不然都不放大
+      PLAYGROUND 的 body 放得下 48 欄、次數那兩列加 48 列時（ui scale；screenLayout 照放大時的說明牌 26 欄算），場地與那一格一起把一個像素畫成 2×2，NEXT 說明牌跟著變寬、變高（放不下兩倍時畫一倍）；不然都不放大
       還沒玩過時畫空的場地與空的那一格
-      顏色用 tgo 的 Fg 上色；被 popup 蓋住時由 tgo 淡化（PLAYGROUND 是唯一的 panel，一直有 focus）
-    test: [TestPictureIsLockus, TestTetruScreen, TestNarrowDrawsTheBoxesWithNoFrames, TestPictureGrowsTwiceOnALargeTerminal, TestPopupsOverTheGameAtEveryWidth]
+      顏色用 tgo 的 Fg 上色；被 popup 蓋住時由 tgo 淡化（PLAYGROUND 是唯一拿得到 focus 的 panel，一直有 focus）
+    test: [TestPictureIsLockus, TestTetruScreen, TestNarrowDrawsPlaygroundAlone, TestPictureGrowsTwiceOnALargeTerminal, TestPopupsOverTheGameAtEveryWidth]
   - id: 3
-    spec: 69
+    spec: 74
     implementation: |
       遊戲在 internal/game，不碰終端機：場地 12 格寬、24 格高（game.Cols、game.Rows）
       七種方塊（locku 的 art 與轉法），七個一袋、袋裡打亂；新方塊的最上面一列在場地第一列、左右置中（3 格寬的偏左半格）；放不進去就結束
       每一格往下的時間照關卡（game.Interval）：1000、866、754、660、572、497、433、372、319、274、232、196、163、130、100 ms；每消 g.PerLevel 行升一關（1 + Lines / PerLevel），到第 15 關（game.MaxLevel）為止；PerLevel 是這一局自己的：game.New(seed, perLevel) 開局時給（ui begin 用 t.per，Settings 現在的），game.Resume 照存檔的（task 16）
       一關幾行的設定：Settings 那一個 panel Play 組的第二列 LEVEL UP（ui perField），tgo Field 的 Options every 5 lines … every 25 lines（keys.PerLevels 5、10、15、20、25），不設 Multi 是 radio、tgo 畫在原地；Selected 是 t.per，Desc the lines to clear for the next level, from the next game；
       Enter 在原地選（tgo 的 hint Enter:choose），OnChange 用 keys.SavePerLevel 寫進 config.yaml 的 lines_per_level：寫進去 t.per 跟著換（只管之後開的局，t.g.PerLevel 不動），App Log 記 Success：A level is now 25 lines, from the next game；寫不進去 setPerLevel 回原本的、tgo App.Error 開 CAN'T SAVE THE LINES A LEVEL
-      keys.PerLevel 讀 lines_per_level，沒寫是 10（keys.DefaultPerLevel）；不是那五個之一是錯，跟鍵讀不了一樣 tgo App.MoveAside，移開之後 setPerLevel(10)；keys.SavePerLevel 也經過 write，不動檔裡其他的 key
+      keys.Read 讀 lines_per_level（Settings.PerLevel），沒寫是 10（keys.DefaultPerLevel）；不是那五個之一是用不了的值（task 13）：用 10，Misfit lines_per_level 換成 10；keys.SavePerLevel 也經過 write，不動檔裡其他的 key
       碰到底後 500 ms 固定；這段時間裡移動、旋轉成功就重算，最多 15 次
       旋轉在方塊自己的框裡轉；轉不過去依序試左 1、右 1、上 1，長條再試左 2、右 2
       分數：一次消 1–4 行 100、300、500、800 乘當時的關卡；往下一格 1 分，落到底每一格 2 分
       固定時有一格在場地上方就結束；固定的那個方塊記在 game.Last（消行時就是消掉那幾行的方塊，task 18 的轉場顏色）
       tgo App.Tick 每 40 ms 一格推進遊戲（README 的計時器）；消行時每 16 ms 一格（task 9）
-    test: [TestPiecesComeSevenToABag, TestSameSeedSameGame, TestPieceComesInAtTheTopInTheMiddle, TestMoveStopsAtTheWalls, TestRotateTurnsAndComesBack, TestRotateKicksOffTheWall, TestDownScoresARow, TestDropSetsThePieceAndScoresTwoARow, TestGravityAtTheLevelsSpeed, TestLockWaitsAndMovingRestartsIt, TestLockResetsRunOut, TestClearScoresAtTheLevelAndGoesUp, TestTheSpeedStopsAtTheLastLevel, TestTheStackAtTheTopEnds, TestEndStopsThePiece, TestTheGameFalls, TestALevelIsTenRowsTillChosen, TestSettingsSetTheLinesALevel, TestSettingsThatCantBeKept, TestBrokenSettingsAskToMoveAside, TestQuitKeepsTheGameAndTheNextStartGoesOn]
+    test: [TestPiecesComeSevenToABag, TestSameSeedSameGame, TestPieceComesInAtTheTopInTheMiddle, TestMoveStopsAtTheWalls, TestRotateTurnsAndComesBack, TestRotateKicksOffTheWall, TestDownScoresARow, TestDropSetsThePieceAndScoresTwoARow, TestGravityAtTheLevelsSpeed, TestLockWaitsAndMovingRestartsIt, TestLockResetsRunOut, TestClearScoresAtTheLevelAndGoesUp, TestTheSpeedStopsAtTheLastLevel, TestTheStackAtTheTopEnds, TestEndStopsThePiece, TestTheGameFalls, TestALevelIsTenRowsTillChosen, TestSettingsSetTheLinesALevel, TestSettingsThatCantBeKept, TestBrokenSettingsAskToMoveAside, TestValuesThatDoNotFit, TestSettingsThatDoNotFit, TestQuitKeepsTheGameAndTheNextStartGoesOn]
   - id: 4
-    spec: 72
+    spec: 74
     implementation: |
-      開始或繼續一局時，PLAYGROUND 進入 tgo 的模式 Gaming（tgo Panel.EnterMode）：tgo 把外框換成模式色、上框右邊畫 ┫Gaming┣
+      開始或繼續一局時，PLAYGROUND 進入 tgo 的模式 Gaming（tgo Panel.EnterMode；Mode.Name 是 -ing 字、一個詞，tdp K11-29）：tgo 把外框換成模式色、上框右邊畫 ┫Gaming┣
       Gaming 的鍵（tgo ModeKey）照 Settings 的鍵（task 13），預設：h、← 左一格；l、→ 右一格；j、↓ 往下一格；d、PgDn 左旋（逆時針）；k、↑ 右旋（順時針）；
       Enter 落到底並固定；沒有方塊可動時（消行中、結束之後）這六個鍵停用（tgo ModeKey.Disabled，footer 與 ? 是停用色）；方向鍵與 PgUp、PgDn 照預設（keys.Keys：動作預設的字母的方向鍵）：← 左、→ 右、↓ 往下、PgDn 左旋、↑ 右旋，動作改到別的鍵時照樣做這些；移動改離預設的字母時，tgo 在 ? 那一列寫成 a|← move left、g|↓ down a row（tgo v1.2.9：Keys 裡沒有方向鍵那個字母就接上），在預設的字母上不寫方向鍵；兩個旋轉在 ? 分兩列（tgo ModeKey.Ref）：d rotate left、k rotate right，改離預設的字母時接上方向鍵（keys.Shown：左旋改到 Enter 是 Enter|PgDn rotate left），footer 照舊一項 d|k:rotate
       footer 由 tgo 寫：Space:menu ?:help d|k:rotate Enter:drop r:restart q:quit Esc:pause；兩個旋轉是一個 tgo ModeKey（Key d|k，Keys d、PgDn、k、↑，按的鍵決定往哪邊轉），60 欄時是 Space:menu ?:help d|k:rotate Enter:drop r:restart Esc:pause，Enter 改給左旋、落到底改成 s 時是 Space:menu ?:help Enter|k:rotate s:drop r:restart Esc:pause；左右、往下標成不進 footer（tgo ModeKey.NoFooter），放不下的由 tgo 省略、Esc:pause 留著；這些鍵都在 ?，不在 Space menu（task 5）
@@ -54,25 +60,25 @@ tasks:
       Enter 在 PLAYGROUND 上（Gaming 外）：沒有一局在暫停時開新的一局（task 6），有就繼續（task 5）；hint Enter:play，暫停時 Enter:resume
     test: [TestPlay, TestTheGamingFooterHasTheTurnsAndTheDrop, TestSpaceMenuRunsRestartAndTheKeysAreInHelp, TestTheGameFalls, TestSettingsSetAKey, TestArrowsKeepTheirDefault, TestEnterAndTheMovesAreThePlayers, TestSpaceIsATurnOrTheDropIfThePlayerChooses]
   - id: 5
-    spec: 72
+    spec: 74
     implementation: |
       Gaming 裡按 Space：tgo 開 Gaming 的 Space menu，標題 [1] PLAYGROUND，只有 GAMING MODE 的 [r]estart（start over from level 1）、
       [q]uit（leave tetru; a game going goes on next time），選了 [r]estart 就等於按 r（tgo 先關掉 menu 再跑 ModeKey.Do，所以開的 popup 上 Esc 回到遊戲；使用者 2026-11-13 覺得這樣正常，tdp v1.2.10 K11：app 自己的模式裡由 app 決定），選了 [q]uit 就是 task 10 的離開流程；玩的六個鍵標 tgo ModeKey.NoMenu、模式標 Mode.NoLeaveRow
       （tgo v1.2.4 起），都不列，[Esc] Pause 也不列；q 是 core key：沒有 Do 的 tgo ModeKey {Key: q, Desc: quit, Label: Quit}（tgo v1.2.5），按 q 或選 [q]uit 都是 tgo 的離開流程；? 列 Gaming 的每個鍵（照 Settings 裡現在的鍵）、r 與 Esc，q 列在 core key 裡一次
       Gaming 模式的 r：跟 PLAYGROUND 的 n 一樣（task 10 的 newGame：值得記的先開 NEW GAME 問誰玩的，不然先開 NEW GAME 的 confirm）；q：task 10 的離開流程（q 本來就是 core key）；沒有 s（Save 拿掉了，task 16）；footer 是
       Space:menu ?:help d|k:rotate Enter:drop r:restart q:quit Esc:pause（task 4），窄的終端機放不下的由 tgo 收掉，Esc:pause 留著
-      遊戲每 40 ms 一格，有任何 popup 開著（Space menu、?、confirm）或終端機比 42×32 小時不往前走，popup 關掉就接著走；有沒有 popup 是問
+      遊戲每 40 ms 一格，有任何 popup 開著（Space menu、?、confirm）或終端機比 42×31 小時不往前走，popup 關掉就接著走；有沒有 popup 是問
       tgo App.Covered()（收起動畫播到一半、splash 開著也算）
       Esc 離開 Gaming（tgo Mode.OnExit 的 pause）：遊戲停著，只換 PLAYGROUND 的動作（setActions），不開 popup；場地上不畫東西（第一版畫的兩條直槓拿掉了，
       原本的 RESUME confirm 2026-11-13 拿掉）
       暫停時 PLAYGROUND 的 hint 是 Enter:resume；Space menu 是一般的：
-      PANEL OPERATION 的 [Enter] Resume（this game, where it was）、[n]ew game、[x] End game，與 Global operation（沒有 Save，task 16）；Enter 回到 Gaming
+      PANEL OPERATION 的 [Enter] Resume（this game, where it was）、[n]ew game、[e]nd game，與 Global operation（沒有 Save，task 16）；Enter 回到 Gaming
       Tab、數字鍵在 Gaming 裡不暫停（tgo Mode.Pause 沒設）：只有一個 panel，tgo 換 panel 時不做事、不出聲
       Settings 沒有 Pause 那一列（task 13）；KEYS 寫 Space menu、Esc pause（task 14）
-      玩家把旋轉或落到底放到 Space 時（task 13）：Gaming 裡按 Space 做那個動作（tgo v1.2.12：Keys 收 Space、有 Do 的 ModeKey），沒有 Gaming 的 Space menu，動作停用時按了不作用；[r]estart、[q]uit 本來就在 footer（r:restart q:quit，task 4）；Esc 暫停之後按 Space 開 PLAYGROUND 的 Space menu（[Enter] Resume、[n]ew game、[x] End game）
+      玩家把旋轉或落到底放到 Space 時（task 13）：Gaming 裡按 Space 做那個動作（tgo v1.2.12：Keys 收 Space、有 Do 的 ModeKey），沒有 Gaming 的 Space menu，動作停用時按了不作用；[r]estart、[q]uit 本來就在 footer（r:restart q:quit，task 4）；Esc 暫停之後按 Space 開 PLAYGROUND 的 Space menu（[Enter] Resume、[n]ew game、[e]nd game）
     test: [TestTheGameStopsUnderAPopup, TestEscPausesEnterResumes, TestTabInPlayDoesNothing, TestSpaceMenuRunsRestartAndTheKeysAreInHelp, TestSettingsHaveNoPauseRow, TestRestartFromThePlayModesSpaceMenu, TestPlay, TestSpaceIsATurnOrTheDropIfThePlayerChooses]
   - id: 6
-    spec: 67
+    spec: 74
     implementation: |
       PLAYGROUND 上按 Enter（沒有暫停中的一局時）直接開一局、進 Gaming，不問名字
       一局值得記（有分數、擠得進前二十名：scores.Makes，task 7）時，結束的時候開 tgo 的 text input 問誰玩的：Prompt 是 12,340 points: who played?，建議值（tgo TextInput.Suggest）ANON，
@@ -80,15 +86,16 @@ tasks:
       名字有錯時錯誤訊息叫它 Name（tgo TextInput.Name）；堆到頂：灰幕落完時先照 ANON 記下（App Log 記一筆 Success），才開，標題 KEEP SCORE、內容 Game over, 12,340 points: who played?、Enter:keep Esc:cancel；
       Enter 把剛記下的那一筆換成打的名字、寫回 scores.yaml（App Log：Kept 12,340 points for amy, not ANON），沒打、清空就留 ANON；Esc 不改名，那一筆照樣是 ANON；
       灰幕落下到記下之前，PLAYGROUND 的 Enter 與 [n]ew game 停用（tgo Action.Disabled），Enter:play 的 hint 拿掉，記下之後回來
-      [x] End game、[n]ew game、離開流程：見 task 10
-      不值得記的局不問名字、不記；[x] End game 與重新開始（Gaming 的 r、[n]ew game）先開 task 10 的 confirm（說不記與原因），Enter 之後什麼都不說
+      [e]nd game、[n]ew game、離開流程：見 task 10
+      不值得記的局不問名字、不記；[e]nd game 與重新開始（Gaming 的 r、[n]ew game）先開 task 10 的 confirm（說不記與原因），Enter 之後什麼都不說
     test: [TestNameIsAskedAsTheGameEnds, TestNameTypedIsKept, TestEscOnTheNameKeepsAnon, TestNameWithTrickyCharacters, TestNoPointsNotKept, TestRankKeepsTheBestTwentyWithTheirPlaces]
   - id: 7
-    spec: 73
+    spec: 74
     implementation: |
       分數存在 TETRU__DATA 或 ~/.tetru 底下的 scores.yaml：scores 底下一筆一個 {time, name, score, lines, clears}，time 是 RFC 3339、到秒，照記下的順序；
       lines 是那一局的 game.Lines，clears 是 game.Clears 寫成一行 [61, 28, 11, 15]；那一局的次數不知道（game.Counted 是 false，v0.3.1 以前存的，task 16）時不寫 clears；
-      v0.3.1 以前記的一筆沒有 lines 與 clears，讀回來是 nil；lines 是負的、clears 不是四個（yaml 讀進 [4]int）或有負的（scores.CheckClears）時讀不了；
+      v0.3.1 以前記的一筆沒有 lines 與 clears，讀回來是 nil；scores.Read 一筆一筆讀（yaml.Node）：lines 是負的、clears 不是四個或有負的（scores.ReadClears）那一個是 nil（Misfit score N lines、score N clears 換成 not known）；
+      time、name、score 解不出來那一筆拿掉（Misfit score N (field "值")）；scores 不是清單就是空的（Misfit scores 換成 none）；
       每次整個檔重寫（先寫暫存檔再改名），目錄 0755、檔 0644
       一局結束、問了誰玩的之後記一筆（task 6、10），一局只記一次；中途離開（q、Ctrl-C）不記，那一局存起來（task 16）；main 在 tgo App.Run 結束後（連按兩次 Ctrl-C、關掉終端機），
       還在玩的那一局存起來（task 16），存不起來的與結束了還沒記的才記成 ANON；不值得記的不記；存起來的不記
@@ -96,13 +103,14 @@ tasks:
       啟動時讀到超過 20 筆，記憶體裡只留前二十名，下次記分時檔案才剪
       關掉終端機（SIGHUP）：tgo 的 Run 正常回來，main 在 Run 之後照樣記
       記下時 App Log 記一筆 Success：Kept 12,340 points for vulcan；寫不進去開 error popup：Can't keep the score，檔案路徑與原因
-      啟動時 scores.yaml 讀不了：tgo App.MoveAside 問要不要移成 scores.yaml.bak 重新開始；Enter 移開、從空的排行開始，Esc 離開
-    test: [TestPathIsInTheDataDirectory, TestSaveThenLoad, TestLoadBroken, TestBestKeepsTheTwenty, TestRankKeepsTheBestTwentyWithTheirPlaces, TestTopOutKeepsTheScore, TestNoPointsNotKept, TestFinishKeepsTheGameGoing, TestQuitKeepsTheGameGoing, TestQuitThatCantSaveSaysSo, TestBrokenScoresAskToMoveAside, TestTheScoreKeepsTheRowsAndTheClears, TestAGameSavedWithNoClearsHasThemNotKnown, TestQuitKeepsTheGameAndTheNextStartGoesOn]
+      啟動時 scores.yaml 讀不了（YAML 錯）：tgo App.MoveAside 問要不要移成 scores.yaml.bak 重新開始；Enter 移開、從空的排行開始，Esc 離開
+      有 Misfit 時照 task 13 的 ui fit：terminu.KeepAside 備份成 scores.yaml.bak，成功了 scores.Save 重寫、MisfitNotice 跳 Warning toast、App Log 每一個記 WARN；備份做不出來不重寫，Error toast 再接 MisfitNotice(path, "")
+    test: [TestPathIsInTheDataDirectory, TestSaveThenRead, TestReadBroken, TestWhatDoesNotFit, TestScoresThatDoNotFit, TestBestKeepsTheTwenty, TestRankKeepsTheBestTwentyWithTheirPlaces, TestTopOutKeepsTheScore, TestNoPointsNotKept, TestFinishKeepsTheGameGoing, TestQuitKeepsTheGameGoing, TestQuitThatCantSaveSaysSo, TestBrokenScoresAskToMoveAside, TestTheScoreKeepsTheRowsAndTheClears, TestAGameSavedWithNoClearsHasThemNotKnown, TestQuitKeepsTheGameAndTheNextStartGoesOn]
   - id: 8
-    spec: 73
+    spec: 74
     implementation: |
-      Rank 畫面只有 [1] RANK，tgo List：#（名次，1 起，數字靠右）、NAME（可截短，最少 6 格）、SCORE（數字靠右，每三位一個逗號）、LINES、SINGLE、DOUBLE、TRIPLE、QUAD（數字靠右，名字跟 INFO 的一樣）、TIME（2006-01-02 15:04，本地時間）；
-      放不下時 tgo 照 Column.Drop 整欄拿掉：TIME 1、SINGLE 2、DOUBLE 3、TRIPLE 4、QUAD 5、LINES 6（60 欄時 TIME 以外都在，48 欄剩 LINES、TRIPLE、QUAD）；沒有 lines、clears 的一筆（v0.3.1 以前記的）那幾欄寫 -
+      Rank 畫面只有 [1] RANK，tgo List：#（名次，1 起，數字靠右）、NAME（可截短，最少 6 格）、SCORE（數字靠右，每三位一個逗號）、LINES 與四欄次數，標題是 ui clearIcons（▰▱▱▱、▰▰▱▱、▰▰▰▱、▰▰▰▰，跟 PLAYGROUND 的一樣；數字靠右）、TIME（2006-01-02 15:04，本地時間）；
+      放不下時 tgo 照 Column.Drop 整欄拿掉：TIME 1、▰▱▱▱ 2、▰▰▱▱ 3、▰▰▰▱ 4、▰▰▰▰ 5、LINES 6（60 欄時 TIME 以外都在，71 欄起有 TIME）；沒有 lines、clears 的一筆（v0.3.1 以前記的）那幾欄寫 -
       footer 由 tgo 寫只有一個 panel 的那一種：Space:menu ?:help !:log q:quit
       順序：分數高的在前，同分時間早的在前；不能排序、不能篩選
       記下一筆後 cursor 移到那一筆（tgo List.Select），畫面與 focus 不換
@@ -123,20 +131,20 @@ tasks:
       這段期間 Gaming 玩的六個鍵停用（tgo ModeKey.Disabled：still，沒有方塊可動，footer 與 ? 是停用色），方塊也不往下掉；降完方塊才開始掉，放不進去就結束（堆到頂）；有 popup 蓋著時動畫停著
       結束：方塊由上往下一列像素一列像素變成框的灰，5 秒蓋滿整張圖（場地與那一格），灰的留著，場地上不寫字（第一版的紅色 END 拿掉了）
       堆到頂結束的，還在 Gaming 裡（不 LeaveMode）落灰幕：玩的六個鍵停用（still），r 停用到記下為止（waiting）；灰幕中 Esc 照樣離開 Gaming（OnExit 的 pause 只換 PLAYGROUND 的動作），灰幕落完的 popup 就開在 PLAYGROUND 上；灰幕落完才開 popup：值得記的問誰玩的（task 6）；不值得記的開 tgo App.Confirm：標題 PLAY，內容 Game over: no points, so nothing is kept.（擠不進前二十名：Game over: 150 points, not in the best 20, so nothing is kept.），
-      問句 Play again?，Enter:play 開下一局（還在 Gaming），Esc:cancel 只關掉 popup、還在 Gaming；KEEP SCORE 上 Enter 記下之後離開 Gaming（leaveOver，回到 PLAYGROUND，Enter:play），Esc 只關掉 popup；還在 Gaming 時再按 Esc 才離開，r 開下一局；[x] End game、[n]ew game 結束的不開
+      問句 Play again?，Enter:play 開下一局（還在 Gaming），Esc:cancel 只關掉 popup、還在 Gaming；KEEP SCORE 上 Enter 記下之後離開 Gaming（leaveOver，回到 PLAYGROUND，Enter:play），Esc 只關掉 popup；還在 Gaming 時再按 Esc 才離開，r 開下一局；[e]nd game、[n]ew game 結束的不開
       兩段動畫都由 tgo App.Tick 推：消行時每 16 ms 一格，灰幕每 40 ms 一格；消 1 行 0.32 秒、2 行 0.37、3 行 0.42、4 行 0.47 秒（game.ClearTime）；灰幕不管有沒有 popup 都照走
     test: [TestOneRowFlashesFadesThenTheStackComesDown, TestClearsByHowManyRows, TestFourBurstThenTheStackComesDownAtOnce, TestClearSlidesThenTheStackComesDown, TestClearScoresAtTheLevelAndGoesUp, TestTopOutKeepsTheScore, TestTheStackAtTheTopEnds, TestTopOutWithNoPoints, TestNoPointsNotKept, TestNameIsAskedAsTheGameEnds, TestEscOnTheNameKeepsAnon]
   - id: 10
-    spec: 68
+    spec: 74
     implementation: |
       PLAYGROUND 的 panel operation（Gaming 外的 Space menu 與熱鍵）：
       [n]ew game（start over from level 1）：有一局值得記時先開 task 6 的 text input，標題 NEW GAME、Enter:start；Enter 記下那一局，接著開新的一局、進 Gaming；
       Esc 回到遊戲；沒有一局時直接開新的一局；不值得記時先問 dropAsk（tgo Action.AskFor，Gaming 的 r 用 tgo App.Confirm 開同一個）：標題 NEW GAME、Details 一句 This game ends, not kept: <notKept>.（Warn，Peach）、
       問句 Start a new game?、Enter:start，Enter 開新的一局（startOver）、之後什麼都不說；Esc 回到遊戲；Gaming 的 r 與 Space menu 的 Restart 也是同一套
-      [x] End game（keep this score and stop）：有一局值得記時先開同樣的 text input，標題 END GAME、Enter:end；Enter 記下、結束、灰幕開始，
+      [e]nd game（keep this score and stop；熱鍵 e，tdp K13-5 把 x 留給永久拿掉東西的動作）：有一局值得記時先開同樣的 text input，標題 END GAME、Enter:end；Enter 記下、結束、灰幕開始，
       灰幕落完不再問；Esc 回到遊戲；不值得記時先問 dropAsk（tgo Action.AskFor）：標題 END GAME、同一句 Details、問句 End this game?、Enter:end，Enter 結束、灰幕開始、
       之後什麼都不說（原本直接結束、跳 Info toast，review 2026-11-13 判違反 tdp F6）；沒有一局時停用
-      從暫停時的 Space menu 選的（[n]ew game、[x] End game）：AskFor 的 confirm 開在 menu 上面，Esc 回到 menu，Enter 之後動作沒開 popup，tgo 關掉 menu；
+      從暫停時的 Space menu 選的（[n]ew game、[e]nd game）：AskFor 的 confirm 開在 menu 上面，Esc 回到 menu，Enter 之後動作沒開 popup，tgo 關掉 menu；
       問名字的 text input 也開在 menu 上面（tgo Action：從 menu 開 popup 時 menu 留在下面，tdp F4、confirm.3），Esc 回到 menu，記下時 askName 用 tgo App.CloseAll
       把底下的 menu 一起關掉（tdp T1）；Gaming 的 Space menu 選 [r]estart：tgo 先關 menu，Esc 回到遊戲（tdp v1.2.10 K11：app 自己的模式裡開的 popup 回到哪裡由 app 決定）
       離開流程（tgo App.QuitFlow、QuitDesc leave tetru; a game going goes on next time）：不問。有一局在玩（玩著或暫停中）時回一個訊息（quitKeep），
@@ -144,14 +152,16 @@ tasks:
       存不起來：tgo App.Error 開 CAN'T SAVE THE GAME，路徑與原因、[Ctrl-C] twice quits all the same, the score so far kept for ANON.，不離開；離開流程中再按一次 Ctrl-C 由 tgo 立刻離開（main 的 Finish 存起來）
     test: [TestEndGameAsksAndKeeps, TestNewGameAsksWhoPlayed, TestQuitKeepsTheGameGoing, TestQuitUnderAPopupAsksFirst, TestQuitFromTheGamingMenu, TestQuitThatCantSaveSaysSo, TestQuitWithNoGameLeaves, TestNoPointsNotKept, TestNewAndEndGameFromTheMenuCloseIt, TestRestartNotInTheRankAsksFirstSaysNothingAfter, TestRestartFromThePlayModesSpaceMenu, TestRByMistakeStopsTheGame]
   - id: 11
-    spec: 40
+    spec: 74
     implementation: |
       docs/icon.svg：U 框照 tdp principle/icon.svg（#205090），金色（#f2b753）的字在框裡上排 T、E，下排 T、R，一個字 6×7 格、筆畫兩格粗（kamonu 匯出的 tetru.svg）；註解依序 U、T、E、T、R
       internal/ui/icon.svg 是它的副本，embed 給 tgo 的 splash（tgo NewSplash：tetru、internal/version 的 Display()、A falling-block game for the terminal）
-      命令列：tetru version、-v、--version 印 Display()；tetru help、-h、--help 印用法（含分數與存檔的位置）；其他字印 unknown command 與用法，exit 2
-    test: [TestSplashIsTheIcon, TestVersionAndHelp, TestFirstLaunch]
+      命令列（cmd/tetru 的 command(args, stdout, stderr) int）：tetru version、-v、--version 印 Display()；tetru help、-h、--help 印用法（含分數、存檔、設定與 state.yaml 的位置）；
+      tetru update 跑 terminu.SelfUpdate{App: "tetru", Version: version.Version, Owner: "vulcanshen", Tap: "vulcanshen/tap", Source: "git pull && make install"}.Run，回傳當 exit status；
+      其他字在 stderr 印 tetru: Unknown command "<字>"、空一行與用法，exit 2
+    test: [TestSplashIsTheIcon, TestVersionAndHelp, TestUnknownCommand, TestUpdateFromSource, TestFirstLaunch]
   - id: 12
-    spec: 43
+    spec: 74
     implementation: |
       repo 照 harness project.3；family.mk、release.yml、.goreleaser.yaml、install.sh、uninstall.sh、internal/version/version.go、.gitignore 照 harness 範本，
       只改表上允許的地方（goreleaser 的 description、caveats 寫分數的位置）；出 Windows 版：.goreleaser.yaml 打開標著 Windows 的註解（scoop 的 description 同 brews 的），
@@ -159,13 +169,13 @@ tasks:
       install.ps1、uninstall.ps1（照 ccdrawu 的寫法）：執行檔裝在 %LOCALAPPDATA%\tetru、加進使用者的 PATH；移除時拿掉執行檔與 PATH，再逐一問要不要刪
       設定（TETRU__CONFIG、$XDG_CONFIG_HOME\tetru 或 %USERPROFILE%\.config\tetru）與資料（TETRU__DATA 或 %USERPROFILE%\.tetru）
       Windows 上的測試：預設路徑的測試同時設 HOME 與 USERPROFILE、用 filepath.Join 比；把目錄設成唯讀來讓設定寫不進去的測試在 Windows 上跳過（Windows 的目錄不能設成唯讀）
-      README.md、README-zh_TW.md 照 tdp E7 的 12 段（需求寫 macOS、Linux 或 Windows，安裝與移除有 Homebrew、Scoop、install.sh、install.ps1）；demo gif 在 docs/demo.gif，VHS tape 在 .local/demos/demo.tape
+      README.md、README-zh_TW.md 照 tdp E7 的 12 段（需求寫 macOS、Linux 或 Windows，安裝與移除有 Homebrew、Scoop、install.sh、install.ps1）；標題下面是 docs/icon.svg（置中、寬 128、alt tetru icon，tdp E7-4），安裝段的 Update and uninstall 寫 tetru update；demo gif 在 docs/demo.gif，VHS tape 在 .local/demos/demo.tape
       CHANGELOG.md 開頭照 harness project.6，改動寫在 Unreleased
       docs/social-preview.png：640×320 黑底，docs/icon.svg 用 rsvg-convert 直接畫成 260×260 放在上面置中，下面 52 列的帶狀裡置中寫 Tiny5 34pt 的 tetru（#cdd6f4，不反鋸齒）
     test:
       - check: repo
   - id: 13
-    spec: 72
+    spec: 74
     implementation: |
       Settings 畫面只有一個 panel [1] SETTINGS，tgo Values（一列一個值），兩組（tgo Field.Group）：Keys 六列，Play 兩列（task 17 的 HINT、task 3 的 LEVEL UP）；有分組 tgo 不畫表頭（沒有設 Header）；Keys 一組：MOVE LEFT h、MOVE RIGHT l、DOWN A ROW j、ROTATE LEFT d、ROTATE RIGHT k、
       DROP Enter，沒有 PAUSE 那一列；每一列有說明（tgo Field.Desc，? 的「每一列」）；hint Enter:edit
@@ -177,30 +187,36 @@ tasks:
       ? 與 KEYS 跟著換（Gaming 的 Space menu 不列玩的鍵，task 5），App Log 記一筆 Success：Rotate left is now [a]（句子裡的鍵加方括號，tdp M5）
       設定檔：TETRU__CONFIG，不然 $XDG_CONFIG_HOME/tetru，不然 ~/.config/tetru 底下的 config.yaml；keys 底下 move_left、move_right、down、
       rotate_left、rotate_right、drop；沒寫的照預設；寫回時檔裡其他的 key 照留；先寫暫存檔再改名，目錄 0755、檔 0644
-      啟動時設定檔讀不了（YAML 錯、鍵不是小寫字母、Enter 或 Space、移動是 Space、是 q 或 r、兩個動作同一個鍵）：tgo App.MoveAside 問要不要移成 config.yaml.bak，Enter 移開、用預設的鍵，
-      Esc 離開；排行的檔也讀不了時接著問它
-    test: [TestDefaultIsTheUsersKeys, TestArrowsKeepTheirDefault, TestUsedBySaysWhoHasAKey, TestPathIsInTheConfigDirectory, TestSaveThenLoadKeepsOtherKeys, TestLoadBadKeys, TestSettingsSetAKey, TestSettingsThatCantBeKept, TestBrokenSettingsAskToMoveAside, TestSettingsHaveNoPauseRow, TestAKeyInUseIsRefused, TestEnterAndTheMovesAreThePlayers, TestSpaceIsATurnOrTheDropIfThePlayerChooses]
+      啟動時設定檔讀不了（YAML 錯）：tgo App.MoveAside 問要不要移成 config.yaml.bak，Enter 移開、用預設的鍵，Esc 離開；排行的檔也讀不了時接著問它
+      讀得進來時 keys.Read 回 Settings（Keys、Hint、PerLevel）、用不了的值（terminu.Misfit）與不讀的 key：一個鍵不是小寫字母、Enter 或 Space，是 q 或 r，或移動是 Space，那個動作用預設（Misfit keys.<動作>）；
+      兩個動作同一個鍵，不是預設的那個換回預設、反覆到不撞（keys readKeys）；keys 不是 mapping 整組用預設；hint、lines_per_level 見 task 17、3
+      有 Misfit 時 ui fit：terminu.KeepAside 備份成 config.yaml.bak，成功了 keys.Fix 只改那幾個值、重寫，terminu.MisfitNotice 跳 Warning toast（3 values in config.yaml did not fit），App Log 每一個記 WARN；
+      備份做不出來不重寫，Error toast 說原因再接 MisfitNotice(path, "")（WARN 照記）；設定、排行、存檔、state 的照這個順序收進 App.Notify
+      不讀的 key（例：theme；keys 底下的寫成 keys.<名字>）每次啟動在 App Log 記 INFO：Not read: theme in ~/.config/tetru/config.yaml; delete it if you don't need it；keys.Save、Fix 寫回時留著（keys keyMap）
+    test: [TestDefaultIsTheUsersKeys, TestArrowsKeepTheirDefault, TestUsedBySaysWhoHasAKey, TestPathIsInTheConfigDirectory, TestSaveThenReadKeepsOtherKeys, TestAFileThatCantBeRead, TestValuesThatDoNotFit, TestSettingsThatDoNotFit, TestSettingsThatDoNotFitWithNoCopy, TestSettingsSetAKey, TestSettingsThatCantBeKept, TestBrokenSettingsAskToMoveAside, TestSettingsHaveNoPauseRow, TestAKeyInUseIsRefused, TestEnterAndTheMovesAreThePlayers, TestSpaceIsATurnOrTheDropIfThePlayerChooses]
   - id: 14
-    spec: 73
+    spec: 74
     implementation: |
-      INFO 與 KEYS 是 PLAYGROUND 的 body 在 NEXT 下面畫的兩個框（task 15），框裡從上面一列一列寫，離框一格
-      INFO（9 列）：Level: 1 / Lines: 0 / Score: 12,340 / Single: 0 / Double: 0 / Triple: 0 / Quad: 0 一行一個，label Overlay0、值 Lavender；沒在玩時是上一局的值，還沒玩過是 1、0、0 與四個 0
+      INFO 與 KEYS 是 NEXT 下面的兩塊說明牌（tgo Panel.Sign，ui sign 是只畫字的 Body，task 15），從上面一列一列寫，離框一格
+      INFO（5 列）：Level: 1 / Lines: 0 / Score: 12,340 一行一個，label Overlay0、值 Lavender；沒在玩時是上一局的值，還沒玩過是 1、0、0
+      次數（ui clearsRow）：PLAYGROUND 的 body 第一列，靠左、留一格（task 1）；ui clearIcons 四條 ▰▱▱▱、▰▰▱▱、▰▰▰▱、▰▰▰▰（▰ inks[inkGold] #f2b753、▱ Surface2），空一格接數量（Lavender）；
+      前三個數量補成 3 格再空一格，最後一個不補；窄版一樣，在 Level 那一列上面（task 1）
       次數是 game.Clears：一次消 1、2、3、4 行時 game 在開始消的那一刻（clearRows）把那一個加一；新的一局 game.Counted 是 true，
-      接著玩 v0.3.1 以前存的一局（game.Resume 的 clears 是 nil）是 false，四行都寫 -
-      KEYS（到最後一列）：鍵一欄 5 格（Blue），空兩格，說明：h move left、l move right、j down a row、d rotate left、k rotate right、Enter drop（都照 Settings 現在的鍵）、
+      接著玩 v0.3.1 以前存的一局（game.Resume 的 clears 是 nil）是 false，四個都寫 -
+      KEYS（到最下面）：鍵一欄 5 格（Blue），空兩格，說明：h move left、l move right、j down a row、d rotate left、k rotate right、Enter drop（都照 Settings 現在的鍵）、
       Space menu、Esc pause；玩家把旋轉或落到底放到 Space 時（task 13），Space 寫在那個動作那一列（Space  drop），沒有 Space menu 那一列
       沒有 cursor、沒有鍵、拿不到 focus（task 15）
-    test: [TestStatsInInfo, TestTheClearsInInfo, TestClearsCountedByHowManyRowsAtOnce, TestAGameSavedWithNoClearsHasThemNotKnown, TestInfoShowsTheKeys, TestSettingsSetAKey, TestLeastSizeIsTheGameAlone, TestSpaceIsATurnOrTheDropIfThePlayerChooses]
+    test: [TestStatsInInfo, TestTheClearsOverTheField, TestNarrowDrawsPlaygroundAlone, TestClearsCountedByHowManyRowsAtOnce, TestAGameSavedWithNoClearsHasThemNotKnown, TestRankHasTheRowsAndTheClears, TestInfoShowsTheKeys, TestSettingsSetAKey, TestLeastSizeIsTheGameAlone, TestSpaceIsATurnOrTheDropIfThePlayerChooses]
   - id: 15
-    spec: 20
+    spec: 74
     implementation: |
-      Tetru 畫面的 Panels 只有 [1] PLAYGROUND；NEXT、INFO、KEYS 是 PLAYGROUND 的 body（tgo Body）在右邊那一欄畫的框，不是 tgo Panel：沒有 [N]，Tab、2–9 到不了，focus 一直在 PLAYGROUND
-      footer 由 tgo 寫只有一個 panel 的那一種：Space:menu ?:help !:log q:quit（沒有 Tab|1–N）
-      框：細線 ┌─┐│└┘，Surface2；上框 ┌─ NEXT ───┐（名字大寫、前後空一格、Overlay0）；寬是右邊那一欄的寬，右邊離 PLAYGROUND 的框一格
-      窄寬（42–59 欄）時不畫框與 INFO（task 2）
-    test: [TestTheBoxesAreNeverFocused, TestTetruScreen]
+      Tetru 畫面的 Panels 是 [1] PLAYGROUND 與 NEXT、INFO、KEYS 三塊說明牌（tgo Panel.Sign = terminu.SignLit，Label Next、Info、Keys）：tgo 畫細線的框、label 不畫 [N]，Tab、2–9 到不了，focus 一直在 PLAYGROUND
+      footer 由 tgo 寫只有一個拿得到 focus 的 panel 的那一種：Space:menu ?:help !:log q:quit（沒有 Tab|1–N）
+      說明牌的 MinWidth、MinHeight 是內容的大小（task 1），60×32 時整個放得下
+      窄寬（42–59 欄）時 tgo 只畫 PLAYGROUND（task 1、2）
+    test: [TestTheSignsAreNeverFocused, TestTetruScreen, TestNarrowDrawsPlaygroundAlone]
   - id: 16
-    spec: 73
+    spec: 74
     implementation: |
       存檔：TETRU__DATA 或 ~/.tetru 底下的 game.yaml（internal/saved），lines_per_level（game.PerLevel）、level、lines、score、clears（game.Clears，寫成一行 [9, 4, 2, 3]；game.Counted 是 false 時不寫）與 stack（24 列，一列 12 個字，由上往下：方塊的字母 I O T S Z J L（game.Letters）、# 不知道哪個方塊（game.Kept，v0.1.0 存的）、. 沒有）；
       整個檔寫（先寫暫存檔再改名），目錄 0755、檔 0644
@@ -210,25 +226,26 @@ tasks:
       寫不進去：離開流程開 tgo App.Error CAN'T SAVE THE GAME（task 10）；Finish 改成把分數記成 ANON
       啟動時讀到 game.yaml：game.Resume 接著那一局（一關幾行、關卡、行數、分數、次數照存的；沒有 clears 的是 v0.3.1 以前存的，次數不知道（game.Counted false）；Settings 後來改了也一樣；沒有 lines_per_level 的是 v0.2.0 以前存的，照 20 行（saved.OldPerLevel）；地上的格子照存的方塊，畫成那個方塊的顏色，# 的是 game.Kept、畫成 #ffffff；方塊從新的一袋來），
       停在暫停（PLAYGROUND 的 hint Enter:resume，INFO 寫存的分數）；讀進來就刪掉 game.yaml；App Log 記一筆 Info：Took up the game saved: level 1, 134 points
-      game.yaml 讀不了（YAML 錯、不是 24 列、一列不是 12 個 . I O T S Z J L #、關卡不在 1–15（game.MaxLevel）、行數或分數是負的、lines_per_level 不到 1、clears 不是四個或有負的）：tgo App.MoveAside 問要不要移成 game.yaml.bak，
-      排在設定、排行的檔後面問；Enter 移開、沒有存檔，Esc 離開；讀進來之後刪不掉：tgo App.Error 開 CAN'T REMOVE THE GAME SAVED，說下次啟動還會再接一次
-    test: [TestPathIsBesideTheScores, TestSaveLoadRemove, TestLoadAGameOfV010, TestLoadBroken, TestStackIsWhatASaveKeepsAndResumeTakesUp, TestQuitKeepsTheGameAndTheNextStartGoesOn, TestAGameSavedWithNoClearsHasThemNotKnown, TestNoSaveToPress, TestFinishKeepsTheGameGoing, TestBrokenSaveAsksToMoveAside]
+      game.yaml 讀不了（YAML 錯）：tgo App.MoveAside 問要不要移成 game.yaml.bak，排在設定、排行的檔後面問；Enter 移開、沒有存檔，Esc 離開
+      讀得進來時 saved.Read 一個欄位一個欄位用預設：lines_per_level 不到 1 是 20、關卡不在 1–15（game.MaxLevel）是 1、行數或分數是負的是 0、clears 不是四個或有負的當作不知道（Counted false）；
+      不是 24 列整個 stack 清空（Misfit stack），一列不是 12 個 . I O T S Z J L # 清空那一列（Misfit stack row N）；有 Misfit 時照 task 13 的 ui fit（KeepAside、saved.Save 重寫、MisfitNotice）；讀進來之後刪不掉：tgo App.Error 開 CAN'T REMOVE THE GAME SAVED，說下次啟動還會再接一次
+    test: [TestPathIsBesideTheScores, TestSaveReadRemove, TestReadAGameOfV010, TestReadBroken, TestValuesThatDoNotFit, TestSavedGameThatDoesNotFit, TestStackIsWhatASaveKeepsAndResumeTakesUp, TestQuitKeepsTheGameAndTheNextStartGoesOn, TestAGameSavedWithNoClearsHasThemNotKnown, TestNoSaveToPress, TestFinishKeepsTheGameGoing, TestBrokenSaveAsksToMoveAside]
   - id: 17
-    spec: 64
+    spec: 74
     implementation: |
       提示：game.Landing 是正在掉的方塊快速落下會落定的四格（從現在的位置一格一格往下試到放不下為止），每一關都有；消行動畫中、結束後是 nil
       ui picture(g, hint)：t.hint 打開時先把這四格畫成 inkHint（#6c7086，同一個 nf-fa-square），再畫正在掉的方塊蓋在上面；關掉就不畫；寬窄兩種排法畫的是同一張圖
       開關：Settings 那一個 panel Play 一組的第一列（tgo Field.Group，在 Keys 一組下面；下面是 task 3 的 LEVEL UP），一個 Field：HINT，Options [where a drop lands]、Multi（一個開關，tgo 不畫 Select all）、
       Checked [t.hint]，Desc a lighter grey where a drop would set the piece；Enter 在原地翻（tgo 的 hint Enter:toggle），OnChange 用 keys.SaveHint 寫進設定檔：
       寫進去 t.hint 跟著換、App Log 記 Success：The hint is now off；寫不進去 setHint 翻回原本的、tgo App.Error 開 CAN'T SAVE THE HINT（路徑與原因）
-      設定檔（task 13 的 config.yaml）：hint: true|false，keys.Hint 讀，沒寫是 true；不是 true 或 false 是錯，跟鍵讀不了一樣 tgo App.MoveAside，移開之後 setHint(true)；
+      設定檔（task 13 的 config.yaml）：hint: true|false，keys.Read 讀（Settings.Hint），沒寫是 true；不是 true 或 false 是用不了的值（task 13）：用 true，Misfit hint 換成 true；
       keys.SaveHint 與 keys.Save 都經過 write（讀進整個檔、改自己那一個 key、先寫暫存檔再改名），彼此不動對方
-    test: [TestLandingIsWhereADropSetsAtEveryLevel, TestTheHintIsALighterGreyAtEveryLevelWhileOn, TestSettingsSwitchTheHint, TestTheHintIsOnTillSwitchedOff, TestSettingsThatCantBeKept, TestBrokenSettingsAskToMoveAside]
+    test: [TestLandingIsWhereADropSetsAtEveryLevel, TestTheHintIsALighterGreyAtEveryLevelWhileOn, TestSettingsSwitchTheHint, TestTheHintIsOnTillSwitchedOff, TestSettingsThatCantBeKept, TestBrokenSettingsAskToMoveAside, TestValuesThatDoNotFit, TestSettingsThatDoNotFit]
   - id: 18
-    spec: 70
+    spec: 74
     implementation: |
       ui level.go：banner 記兩邊畫的關卡（lv）、被掃走的那一關（from）、掃了多久（at，sweepTime 800 ms）與波浪（wave，waveTime 2 s）；begin 開局與 restart 都 sweepTo(1, 第一個方塊)，啟動時接著存檔那一局 show(它的關卡)；step 跟著遊戲每一格走（Esc、popup 蓋住時遊戲不走，它也不走），消行做完、g.Level 跟 lv 不一樣就 sweepTo(新的關卡, g.Last)，by 記下轉場用哪個方塊的顏色
-      room 是場地兩邊的空間（左右各幾個 icon、場地寬與高），side 是兩邊除了緊鄰場地那一格以外的地方；room.place 給每一關的 figure：font 是 1–9、A–F 的 3×5，一關一個；第 10 關起先試 two(關卡)：兩格寬的 1（one）、空一格、再 0（zero）或 font 的 2–5（11 是兩個 one），6 格寬；用 two(10) 的寬（6）算 sx，有 1 以上就用 two(關卡) 與這個 sx（11 只有 5 格寬也一樣），不然用 font 的字母，所以同一個寬度下 10–15 全是兩個字或全是字母（78 欄起是兩個字）；sy 是場地高扣掉上下各 4 格（4*H/sceneH 列）之後的五分之一，sx 是窄的那一邊放得下的最大、最多 sy；sx 是 0 就不畫
+      room 是場地兩邊的空間（左右各幾個 icon、場地寬與高），side 是兩邊除了緊鄰場地那一格以外的地方；room.place 給每一關的 figure：font 是 1–9、A–F 的 3×5，一關一個；第 10 關起先試 two(關卡)：兩格寬的 1（one）、空一格、再 0（zero）或 font 的 2–5（11 是兩個 one），6 格寬；用 two(10) 的寬（6）算 sx，有 1 以上就用 two(關卡) 與這個 sx（11 只有 5 格寬也一樣），不然用 font 的字母，所以同一個寬度下 10–15 全是兩個字或全是字母（77 欄起是兩個字）；sy 是場地高扣掉上下各 4 格（4*H/sceneH 列）之後的五分之一，sx 是窄的那一邊放得下的最大、最多 sy；sx 是 0 就不畫
       face：字上的格子從腳往上亮到 Lines%g.PerLevel / g.PerLevel 的比例（這一局的一關幾行，task 3），其餘 Surface0；關卡升了、消行還沒做完時亮滿；最後一關 F 全亮。亮的顏色 Lavender（inkLevel #b4befe），最後一關金色（inkGold #f2b753）；每一關玩的時候，亮的部分上面有一段波浪，高 sy 列：從最前面那一列往後第 i 列是那個顏色的 +1+i*3/sy，+1 往底色走三分之二（#5d6182、#715e49），+2 一半（#7378a1、#92754c），+3 三分之一（#888fc0、#b28b4e），都寫在 field.go 的 inks 表；照 wave（2 s 一個，從腳底下往上走到過了頂，接著下一個）往上走；沒亮的部分不經過；暫停、結束時沒有波浪
       banner.ink：掃的時候，room.band 給的方塊色（inkPiece+by，場地高的五分之一、至少 2 列）與三段漸暗的尾巴（inkTrail+3*by 到 +2，每段場地高的十分之一）蓋滿兩邊的 side，從場地的底往上走；下面是新的一關的字，上面是舊的字亮滿；inkTrail 的 21 個顏色在 init 由 toGround 算：每個方塊色往底色走 1/4、2/4、3/4（跟消行的白色淡出 inkFade 同一個算法）
       field Draw：寬的排法有兩邊時，場地的每一列用 glyphs 一個 icon 一個 icon 畫（場地與兩邊在同一條格線上）；clearRows 每一列也經過 sides.lay，消行的特效蓋在兩邊上，沒蓋到的地方照畫

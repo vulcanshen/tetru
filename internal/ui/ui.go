@@ -1,12 +1,14 @@
 // Package ui is tetru's terminal UI on terminu-go: three screens (user,
-// 2026-11-11), Tetru with the PLAYGROUND panel, the piece to come and INFO,
-// Rank with the scores kept, Settings with the keys to play with;
+// 2026-11-11), Tetru with the PLAYGROUND panel and the signs NEXT, INFO
+// and KEYS, Rank with the scores kept, Settings with the keys to play with;
 // the Gaming mode the game runs in.
 package ui
 
 import (
 	_ "embed"
 	"math/rand/v2"
+	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -19,6 +21,7 @@ import (
 	"github.com/vulcanshen/tetru/internal/keys"
 	"github.com/vulcanshen/tetru/internal/saved"
 	"github.com/vulcanshen/tetru/internal/scores"
+	"github.com/vulcanshen/tetru/internal/state"
 	"github.com/vulcanshen/tetru/internal/version"
 )
 
@@ -31,19 +34,23 @@ var icon []byte
 
 const (
 	// minW, minH are tetru's least size (tdp L1, lower than 60 × 32): wide
-	// enough for PLAYGROUND alone (narrow), the field and the box, 38 columns,
-	// the level, the rows and the score over them, 38, its frame and a
-	// cell's margin each side; high enough for the chip row, its rule and
-	// the footer, PLAYGROUND's frame and in it the higher of the column at
-	// the right, Next, INFO and KEYS, each with its frame, and narrow, the
-	// two lines of the level, the rows and the score, a line and the field.
-	minW, minH = 42, 3 + 2 + max(boxH+2+infoH, 2+1+sceneH)
-	// narrowBelow is the width under which PLAYGROUND draws the box with no
-	// frame and no INFO (tdp screen.5's most).
+	// enough for PLAYGROUND alone (narrow), the field and the box, 38
+	// columns, a cell's margin each side and its frame; high enough for the
+	// chip row, its rule and the footer, PLAYGROUND's frame and in it the
+	// clears and a line (narrow, the level, the rows and the score) over the
+	// field (user, 2026-12-17: the clears over the field, so tetru is a row
+	// lower, for a MacBook's terminal). The signs at the right fit under that.
+	minW, minH = 2*sceneW + 2 + 2, 3 + 2 + headH + sceneH
+	// narrowBelow is the width under which PLAYGROUND is drawn alone (tdp
+	// screen.5's most).
 	narrowBelow = 60
-	// sideW is how wide the boxes at PLAYGROUND's right are, the pieces in
-	// them drawn once: INFO's rows and its frame.
+	// sideW is how wide the signs at PLAYGROUND's right are, the piece in
+	// NEXT drawn once: KEYS' rows and its frame.
 	sideW = infoW + 2
+	// playMinW is the least PLAYGROUND can be made, moving the line at its
+	// right (tdp screen.9): the clears with their counts of a figure, a
+	// cell's margin each side, its frame.
+	playMinW = 1 + 3*(4+1+3+1) + 4 + 1 + 1 + 1 + 2
 	// frame is a step of the game, as locku's; clearFrame is one while rows
 	// clear, a frame of a screen at 60 Hz, so the rows slide out a pixel or
 	// two a frame (user, 2026-11-11: the clear not smooth).
@@ -57,19 +64,22 @@ const (
 type Tetru struct {
 	App *terminu.App
 
-	path     string         // the scores' file
-	all      []scores.Score // the records, as kept
-	loadErr  error          // why the file could not be read, at start
-	cfg      string         // the settings file
-	keys     keys.Set       // the keys to play with
-	hint     bool           // the hint shows (Settings)
-	hintF    *terminu.Field // the hint's switch, a row of Settings
-	per      int            // the rows a level of the next game (Settings)
-	perF     *terminu.Field // its radio, Settings' last row
-	cfgErr   error          // why the settings could not be read, at start
-	stash    string         // the game saved to go on with
-	stashErr error          // why it could not be read, at start
-	rmErr    error          // why it could not be removed once taken up, at start
+	path     string           // the scores' file
+	all      []scores.Score   // the records, as kept
+	loadErr  error            // why the file could not be read, at start
+	cfg      string           // the settings file
+	keys     keys.Set         // the keys to play with
+	hint     bool             // the hint shows (Settings)
+	hintF    *terminu.Field   // the hint's switch, a row of Settings
+	per      int              // the rows a level of the next game (Settings)
+	perF     *terminu.Field   // its radio, Settings' last row
+	cfgErr   error            // why the settings could not be read, at start
+	stash    string           // the game saved to go on with
+	stashErr error            // why it could not be read, at start
+	rmErr    error            // why it could not be removed once taken up, at start
+	state    string           // the state file: where the player moved the line at PLAYGROUND's right
+	stateErr error            // why it could not be read, at start
+	notices  []terminu.Notice // what the start says of values that did not fit, once the files that can't be read are dealt with
 
 	list  *terminu.List
 	rankP *terminu.Panel
@@ -80,6 +90,7 @@ type Tetru struct {
 	saved  bool       // its score is kept (or it was not worth keeping, or it is saved to go on with)
 	topped bool       // it ended reaching the top: a popup says so once the curtain is down
 	lv     banner     // its level at the field's sides
+	k      int        // the field's scale as PLAYGROUND last drew it, for NEXT
 
 	ticking bool          // a frame is on its way
 	done    bool          // the program is ending: no more frames
@@ -93,51 +104,67 @@ func New() *terminu.App { return NewTetru().App }
 // still going when the program ends (Finish).
 func NewTetru() *Tetru {
 	t := &Tetru{App: terminu.New("tetru"), path: scores.Path(), cfg: keys.Path(), stash: saved.Path(), seed: rand.Uint64}
-	t.all, t.loadErr = scores.Load(t.path)
+	var misfits []terminu.Misfit
+	t.all, misfits, t.loadErr = scores.Read(t.path)
+	t.fit(t.path, misfits, func() error { return scores.Save(t.path, t.all) })
 	// The best twenty are kept (user, 2026-11-12); a file of more, from
 	// before, is cut to them the next time a score is kept.
 	t.all = scores.Best(t.all)
 	// A game saved is taken up again, paused, and its file removed (user,
 	// 2026-11-11: Save keeps it and quits; the next start goes on with it).
 	var sg *saved.Game
-	if sg, t.stashErr = saved.Load(t.stash); sg != nil {
+	if sg, misfits, t.stashErr = saved.Read(t.stash); sg != nil {
+		t.fit(t.stash, misfits, func() error { return saved.Save(t.stash, *sg) })
 		t.g = game.Resume(t.seed(), sg.PerLevel, sg.Level, sg.Lines, sg.Score, sg.Clears, sg.Stack)
 		t.lv.show(t.g.Level)
 		t.rmErr = saved.Remove(t.stash)
 		t.App.Log(terminu.Info, "Took up the game saved: level "+strconv.Itoa(sg.Level)+", "+comma(sg.Score)+" points")
 	}
-	t.hint, t.per = true, keys.DefaultPerLevel
-	if t.keys, t.cfgErr = keys.Load(t.cfg); t.cfgErr != nil {
-		t.keys = keys.Default()
-	} else if t.hint, t.cfgErr = keys.Hint(t.cfg); t.cfgErr == nil {
-		t.per, t.cfgErr = keys.PerLevel(t.cfg)
+	s, misfits, notRead, err := keys.Read(t.cfg)
+	t.keys, t.hint, t.per, t.cfgErr = s.Keys, s.Hint, s.PerLevel, err
+	t.fit(t.cfg, misfits, func() error { return keys.Fix(t.cfg, s, misfits) })
+	// A key tetru does not read stays in the file, said at every start
+	// (tdp E3-38).
+	for _, k := range notRead {
+		t.App.Log(terminu.Info, "Not read: "+k+" in "+homeShort(t.cfg)+"; delete it if you don't need it")
+	}
+	// Where the player moved the line at PLAYGROUND's right, kept in the
+	// state file (tdp screen.9, E3).
+	t.state = state.Path()
+	t.App.Lines, misfits, notRead, t.stateErr = state.Read(t.state)
+	t.fit(t.state, misfits, func() error { return state.WithoutLines(t.state) })
+	for _, k := range notRead {
+		t.App.Log(terminu.Info, "Not read: "+k+" in "+homeShort(t.state)+"; delete it if you don't need it")
 	}
 	a := t.App
+	a.OnLines = t.keepLines
 	a.MinWidth, a.MinHeight = minW, minH
 	a.QuitFlow, a.QuitDesc = t.quit, quitDesc
 	a.OnMsg = t.onMsg
 	a.Start = t.start
 
-	// The rows and the clears of each score too (user, 2026-11-16), as INFO
-	// has them; where they do not all fit, the time goes first, then the
-	// clears, the most common first, and the rows last (tdp panel.5).
+	// The rows and the clears of each score too (user, 2026-11-16), the
+	// clears headed by the icons over the field (user, 2026-12-17); where
+	// they do not all fit, the time goes first, then the clears, the most
+	// common first, and the rows last (tdp panel.5).
 	t.list = &terminu.List{
 		Columns: []terminu.Column{
 			{Title: "#", Number: true}, // the place (user, 2026-11-12)
 			{Title: "Name", Shrink: true, MinWidth: 6},
 			{Title: "Score", Number: true},
 			{Title: "Lines", Number: true, Drop: 6},
-			{Title: clearNames[0], Number: true, Drop: 2},
-			{Title: clearNames[1], Number: true, Drop: 3},
-			{Title: clearNames[2], Number: true, Drop: 4},
-			{Title: clearNames[3], Number: true, Drop: 5},
+			{Title: clearIcons[0], Number: true, Drop: 2},
+			{Title: clearIcons[1], Number: true, Drop: 3},
+			{Title: clearIcons[2], Number: true, Drop: 4},
+			{Title: clearIcons[3], Number: true, Drop: 5},
 			{Title: "Time", Drop: 1},
 		},
 		EmptyFact: "No scores yet",
 		EmptyHint: "Press [T] to play",
 	}
 	t.rankP = &terminu.Panel{Label: "Rank", Body: t.list}
-	t.gameP = &terminu.Panel{Label: "Playground", Body: &field{t}, OnEsc: func() tea.Cmd { return nil }}
+	t.gameP = &terminu.Panel{Label: "Playground", Body: &field{t}, OnEsc: func() tea.Cmd { return nil },
+		MinWidth: playMinW, MinHeight: 2 + headH + sceneH}
 	// Settings is one panel, the keys, and the hint with the rows a level,
 	// two groups of it, with no header (user, 2026-11-13: one panel, two
 	// sections; tdp v1.2.9 panel.12, tdp #15).
@@ -153,22 +180,85 @@ func NewTetru() *Tetru {
 	t.setModeKeys()
 	t.setActions()
 	t.setRows("")
-	// PLAYGROUND is the screen's only panel: Next, INFO and KEYS are boxes it
-	// draws, with no [N], the focus never on them (user, 2026-11-11).
+	// NEXT, INFO and KEYS are signs, with no [N], the focus never on them
+	// (user, 2026-11-11; tdp panel.17), each with the room its rows need;
+	// PLAYGROUND first, so NEXT draws at the scale it last drew the field.
+	signs := []*terminu.Panel{
+		{Label: "Next", Body: sign{t.next}, Sign: terminu.SignLit, MinWidth: sideW, MinHeight: boxH + 2},
+		{Label: "Info", Body: sign{t.info}, Sign: terminu.SignLit, MinWidth: sideW, MinHeight: statRows + 2},
+		{Label: "Keys", Body: sign{t.keysSign}, Sign: terminu.SignLit, MinWidth: sideW, MinHeight: keyLines + 2},
+	}
 	a.AddScreen(&terminu.Screen{
 		Name:        "Tetru",
 		Key:         "T",
 		Desc:        "the game",
-		Panels:      []*terminu.Panel{t.gameP},
+		Panels:      append([]*terminu.Panel{t.gameP}, signs...),
+		Layout:      screenLayout,
 		NarrowBelow: narrowBelow,
 	})
 	a.AddScreen(&terminu.Screen{Name: "Rank", Key: "R", Desc: "the scores, best first", Panels: []*terminu.Panel{t.rankP}})
 	a.AddScreen(&terminu.Screen{Name: "Settings", Key: "S", Desc: "the keys, the hint, the lines a level", Panels: []*terminu.Panel{settingsP}})
-	var err error
 	if a.Splash, err = terminu.NewSplash(icon, "tetru", version.Display(), "A falling-block game for the terminal"); err != nil {
 		panic(err) // the embedded icon is broken: a mistake in the program
 	}
 	return t
+}
+
+// screenLayout is the Tetru screen in a panel area w × h (tdp L1): PLAYGROUND,
+// the whole height, and at its right the signs, as wide as KEYS' rows,
+// NEXT over INFO over KEYS, KEYS down to the bottom (user, 2026-12-17: as
+// the layout shown); NEXT twice as big where the field is drawn twice.
+func screenLayout(w, h int) []terminu.Rect {
+	cw, nh := sideW, boxH+2
+	if c := 2*2*boxW + 2; scale(w-c-2, h-2) == 2 {
+		cw, nh = max(sideW, c), 2*boxH+2
+	}
+	pw, ih := w-cw, statRows+2
+	return []terminu.Rect{
+		{X: 0, Y: 0, W: pw, H: h},
+		{X: pw, Y: 0, W: cw, H: nh},
+		{X: pw, Y: nh, W: cw, H: ih},
+		{X: pw, Y: nh + ih, W: cw, H: h - nh - ih},
+	}
+}
+
+// keepLines is App.OnLines: where the player moved the line, written to
+// the state file; an Error toast when it can't be.
+func (t *Tetru) keepLines(l terminu.Lines) tea.Cmd {
+	if err := state.WriteLines(t.state, l); err != nil {
+		return t.App.Toast(terminu.Error, "Can't write "+filepath.Base(t.state)+": "+err.Error())
+	}
+	return nil
+}
+
+// fit keeps a copy of the file at path, whose misfits are their defaults
+// now, then writes it again with write (tdp E3, a value that does not fit);
+// when the copy can't be made the file is left as it is, the defaults used
+// this once. Notices say what was done, given once the files that can't be
+// read are dealt with.
+func (t *Tetru) fit(path string, misfits []terminu.Misfit, write func() error) {
+	if len(misfits) == 0 {
+		return
+	}
+	copied, err := terminu.KeepAside(path)
+	if err != nil {
+		t.notices = append(t.notices, terminu.Notice{Kind: terminu.Error, Text: err.Error()}, terminu.MisfitNotice(path, "", misfits...))
+		return
+	}
+	if err := write(); err != nil {
+		t.notices = append(t.notices, terminu.Notice{Kind: terminu.Error, Text: "Can't write " + filepath.Base(path) + ": " + err.Error()})
+	}
+	t.notices = append(t.notices, terminu.MisfitNotice(path, copied, misfits...))
+}
+
+// homeShort is p with the home written ~, as tetru says a file it names.
+func homeShort(p string) string {
+	if home, err := os.UserHomeDir(); err == nil && home != "" {
+		if rel, err := filepath.Rel(home, p); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			return filepath.Join("~", rel)
+		}
+	}
+	return p
 }
 
 // start puts the focus on PLAYGROUND (opening tetru is to play), and asks to move
@@ -178,7 +268,8 @@ func (t *Tetru) start() tea.Cmd {
 }
 
 // moveAside asks to move aside a file that could not be read (tdp E3), one
-// after the other: the settings, the scores, the game saved; then says a
+// after the other: the settings, the scores, the game saved, the state;
+// then gives the notices of values that did not fit (tdp E3-37), and says a
 // game saved and taken up could not be removed.
 func (t *Tetru) moveAside() tea.Cmd {
 	switch {
@@ -203,13 +294,21 @@ func (t *Tetru) moveAside() tea.Cmd {
 	case t.stashErr != nil:
 		err := t.stashErr
 		t.stashErr = nil
-		return t.App.MoveAside(t.stash, err, func() tea.Cmd { return nil })
-	case t.rmErr != nil:
+		return t.App.MoveAside(t.stash, err, t.moveAside)
+	case t.stateErr != nil:
+		err := t.stateErr
+		t.stateErr = nil
+		return t.App.MoveAside(t.state, err, t.moveAside)
+	}
+	ns := t.notices
+	t.notices = nil
+	cmd := t.App.Notify(ns...)
+	if t.rmErr != nil {
 		err := t.rmErr
 		t.rmErr = nil
-		return t.App.Error("Can't remove the game saved", t.stash, err.Error(), "It is taken up again the next time tetru starts.")
+		cmd = tea.Batch(cmd, t.App.Error("Can't remove the game saved", t.stash, err.Error(), "It is taken up again the next time tetru starts."))
 	}
-	return nil
+	return cmd
 }
 
 // narrow says whether PLAYGROUND draws the boxes with no frames and no INFO
@@ -254,7 +353,7 @@ func (t *Tetru) setActions() {
 		enter,
 		{Key: "n", Label: "New game", Desc: "start over from level 1", Scope: terminu.PanelScope, Disabled: t.waiting,
 			AskFor: t.dropAsk("New game", "Start a new game?", "start"), Do: t.startOver},
-		{Key: "x", Label: "End game", Desc: "keep this score and stop", Scope: terminu.PanelScope,
+		{Key: "e", Label: "End game", Desc: "keep this score and stop", Scope: terminu.PanelScope,
 			Disabled: func() bool { return !t.going() }, AskFor: t.dropAsk("End game", "End this game?", "end"), Do: t.endGame},
 	}
 }

@@ -1,5 +1,7 @@
 # tetru
 
+<p align="center"><img src="docs/icon.svg" width="128" alt="tetru icon" /></p>
+
 [![Release](https://img.shields.io/github/v/release/vulcanshen/tetru)](https://github.com/vulcanshen/tetru/releases)
 [![License](https://img.shields.io/github/license/vulcanshen/tetru)](LICENSE)
 
@@ -15,9 +17,10 @@ with the player's name and the time, and ranks them, the best first.
 
 ## Features
 
-- **Drawn as locku's falling blocks**: the same square pixels and colours. The well at the left; at its right, in the same
-  panel, the next piece in a box, then INFO with the level, the rows, the score and how many times one, two,
-  three or four rows went at once (Single, Double, Triple, Quad), and KEYS with the keys to play with.
+- **Drawn as locku's falling blocks**: the same square pixels and colours. The well at the left, and over it, on one
+  line, how many times one, two, three or four rows went at once, each a bar of four with as many lit (`▰▱▱▱` to
+  `▰▰▰▰`); at its right the next piece, INFO with the level, the rows and the score, and KEYS with the keys to play
+  with.
 - **Your keys**: every key you play with can be changed on the Settings screen, `Space` too for a turn or the drop;
   `Esc` (pause) stays as it is.
 - **Fifteen levels of speed**: a level every ten rows, from a row a second to ten a second; past the fifteenth the
@@ -28,7 +31,7 @@ with the player's name and the time, and ranks them, the best first.
   columns, the levels are A to F; the last is gold.
 - **A hint, if you like**: a lighter grey on the ground shows where the piece lands if you drop it now, at every
   level; switch it off on the Settings screen.
-- **The best twenty kept**: the place, the name, the score, the rows, the Singles, Doubles, Triples and Quads, and the
+- **The best twenty kept**: the place, the name, the score, the rows, the times one, two, three and four rows went at once, and the
   time, the best first on the Rank screen, the first three in yellow, green and sky blue. You play first and say who played as the game ends; with no name it is ANON. A
   game whose score is not in the best twenty is not kept, and nobody is asked.
 - **Pause whenever**: `Esc` pauses and leaves the game where it is, `Enter` to go on. `Space` shows what you can do, the game waiting while it is open.
@@ -42,8 +45,8 @@ with the player's name and the time, and ranks them, the best first.
 - macOS, Linux (WSL too) or Windows. On Windows, Windows Terminal: the old console has no truecolor.
 - A [Nerd Font](https://www.nerdfonts.com) terminal profile: the blocks and the frames are Nerd Font glyphs.
 - A truecolor (24-bit) terminal: the faded colours and the layer colours cannot be told apart in 256 colours.
-- A terminal at least 42 columns wide and 32 rows high. Under 60 columns the well shows alone; from 60 on, the pieces
-  to come, INFO and KEYS show beside it. In a
+- A terminal at least 42 columns wide and 31 rows high. Under 60 columns the well shows alone, the level, the rows and
+  the score over it; from 60 on, the next piece, INFO and KEYS show beside it. In a
   smaller one tetru shows only its name, the size it needs and how to quit, and comes back as it was once the terminal
   grows: the game waits meanwhile.
 
@@ -97,9 +100,20 @@ It installs to `%LOCALAPPDATA%\tetru` and adds it to your `PATH`.
 
 tetru opens on the Tetru screen with the focus on the well, ready to play. It writes nothing until a game with points
 ends, then `~/.tetru/scores.yaml`, or until a key is changed, then `~/.config/tetru/config.yaml`, or until tetru quits
-with a game going, then `~/.tetru/game.yaml`. On Windows `~` is `%USERPROFILE%`.
+with a game going, then `~/.tetru/game.yaml`, or until you move the line beside the well, then
+`~/.config/tetru/state.yaml`. On Windows `~` is `%USERPROFILE%`.
 
-### Uninstall
+### Update and uninstall
+
+To update to the latest release, the way tetru was installed:
+
+```sh
+tetru update
+```
+
+Installed with Homebrew, it runs `brew upgrade vulcanshen/tap/tetru`; with the script or a download from the releases,
+it puts the new release in place of the old; with Scoop, it prints the `scoop update tetru` to run. It never asks for
+sudo: where it can't write, it says what to do. To uninstall:
 
 ```sh
 brew uninstall tetru
@@ -134,6 +148,7 @@ It asks before removing `~/.tetru`, your scores.
 
 ```
 tetru            play
+tetru update     update to the latest release, the way it was installed
 tetru version    print the version (-v, --version)
 tetru help       print the command-line usage (-h, --help)
 ```
@@ -179,7 +194,7 @@ On the PLAYGROUND panel, out of the game:
 |---|---|
 | `Enter` | Play a new game at once, or go on with the one paused |
 | `n` | A new game; with one going, after asking who played it, its score kept |
-| `x` | End the game going, after asking who played it, its score kept |
+| `e` | End the game going, after asking who played it, its score kept |
 
 The keys every family app shares:
 
@@ -189,6 +204,7 @@ The keys every family app shares:
 | `?` | Every key that works here |
 | `!` | The App Log: what was done, newest last; here, the scores kept |
 | `j\|k`, `gg\|G` | On Rank and Settings: move, to the top, to the bottom |
+| `>\|<`, `=` | On the Tetru screen: move the line between the well and NEXT, INFO and KEYS two columns, kept for that terminal width; `=` puts it back |
 | `Esc` | Close the popup on top, one at a time; it never leaves tetru |
 | `q` | Quit; a game going is kept, and the next start goes on with it |
 
@@ -199,6 +215,7 @@ The keys every family app shares:
 | The scores | `~/.tetru/scores.yaml` | `TETRU__DATA` |
 | A game kept going as tetru quit, till the next start takes it up | `~/.tetru/game.yaml` | `TETRU__DATA` |
 | The keys to play with, the hint, and the rows a level | `~/.config/tetru/config.yaml` (`$XDG_CONFIG_HOME/tetru`) | `TETRU__CONFIG` |
+| Where you moved the line beside the well, for each terminal width | `~/.config/tetru/state.yaml`, beside the settings | `TETRU__STATE` |
 
 The best twenty scores are kept; a game with no points, or too few for them, is not. A game kept going is kept in the rank once it ends, after it is taken up again. tetru uses none of the family's shared setting keys.
 

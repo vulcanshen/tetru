@@ -78,7 +78,7 @@ type figure struct {
 
 // one and zero are the figures of 10 to 15 besides font's: a 1 two pixels
 // wide, as their first figure and for 11 their second, so that two figures
-// have room from 78 columns, and a 0.
+// have room from 77 columns, and a 0.
 var (
 	one  = [5]string{".#", "##", ".#", ".#", ".#"}
 	zero = [5]string{"###", "#.#", "#.#", "#.#", "###"}

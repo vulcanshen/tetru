@@ -13,8 +13,10 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 
+	terminu "github.com/vulcanshen/terminu-go"
 	"gopkg.in/yaml.v3"
 )
 
@@ -134,23 +136,6 @@ func (s Set) UsedBy(a Action, k string) string {
 	return ""
 }
 
-// Check says what is wrong with s: a key its action can't have, or a key
-// two actions have.
-func (s Set) Check() error {
-	by := map[string]Action{}
-	for _, a := range Actions {
-		k := s[a]
-		if !slices.Contains(Choices(a), k) {
-			return fmt.Errorf("%s: %q can't be a key to %s", a.ID(), k, strings.ToLower(a.Label()))
-		}
-		if b, ok := by[k]; ok {
-			return fmt.Errorf("%s and %s are both %q", b.ID(), a.ID(), k)
-		}
-		by[k] = a
-	}
-	return nil
-}
-
 // Path is the settings file: config.yaml in TETRU__CONFIG, else in tetru
 // under $XDG_CONFIG_HOME, else under ~/.config (tdp E2, E3).
 func Path() string {
@@ -169,33 +154,169 @@ func Path() string {
 	return filepath.Join(dir, "config.yaml")
 }
 
-// Load reads the keys from the settings file at path: the default for an
-// action the file does not set, all of them when there is no file. A file
-// that can't be read, or keys that can't be, is an error (tdp E3).
-func Load(path string) (Set, error) {
-	s := Default()
+// Settings are what the settings file holds: the keys, the hint's switch
+// and the rows a level.
+type Settings struct {
+	Keys     Set
+	Hint     bool
+	PerLevel int
+}
+
+// known are the settings file's keys tetru reads; under keys, the actions'
+// IDs.
+var known = map[string]bool{"keys": true, "hint": true, "lines_per_level": true}
+
+// Read reads the settings file at path: the default for what it does not
+// say, all of it when there is no file (the hint on, user 2026-11-13: on at
+// first). A file that can't be read is an error (tdp E3). A value tetru
+// can't use is not (tdp E3, a value that does not fit): its default is used,
+// and a misfit says which, what the file had and what is used now; Fix
+// writes them. A key tetru does not read stays as it is, named in notRead
+// (keys.<name> under keys).
+func Read(path string) (s Settings, misfits []terminu.Misfit, notRead []string, err error) {
+	s = Settings{Keys: Default(), Hint: true, PerLevel: DefaultPerLevel}
 	m, err := read(path)
 	if err != nil {
-		return s, err
+		return s, nil, nil, err
 	}
-	raw, ok := m["keys"]
-	if !ok {
-		return s, nil
-	}
-	set, ok := raw.(map[string]any)
-	if !ok {
-		return s, fmt.Errorf("keys: not a list of actions and keys")
-	}
-	for _, a := range Actions {
-		if v, ok := set[a.ID()]; ok {
-			k, ok := v.(string)
-			if !ok {
-				return s, fmt.Errorf("%s: not a key", a.ID())
-			}
-			s[a] = k
+	for k := range m {
+		if !known[k] {
+			notRead = append(notRead, k)
 		}
 	}
-	return s, s.Check()
+	if raw, ok := m["keys"]; ok {
+		if set, ok := raw.(map[string]any); ok {
+			var mis []terminu.Misfit
+			var unread []string
+			s.Keys, mis, unread = readKeys(set)
+			misfits, notRead = append(misfits, mis...), append(notRead, unread...)
+		} else {
+			misfits = append(misfits, terminu.Misfit{Key: "keys", Was: fmt.Sprint(raw), Now: Default().String()})
+		}
+	}
+	if v, ok := m["hint"]; ok {
+		if on, ok := v.(bool); ok {
+			s.Hint = on
+		} else {
+			misfits = append(misfits, terminu.Misfit{Key: "hint", Was: fmt.Sprint(v), Now: "true"})
+		}
+	}
+	if v, ok := m["lines_per_level"]; ok {
+		if n, ok := v.(int); ok && slices.Contains(PerLevels, n) {
+			s.PerLevel = n
+		} else {
+			misfits = append(misfits, terminu.Misfit{Key: "lines_per_level", Was: fmt.Sprint(v), Now: strconv.Itoa(DefaultPerLevel)})
+		}
+	}
+	slices.Sort(notRead)
+	return s, misfits, notRead, nil
+}
+
+// readKeys are the keys a settings file's keys: set, an action's default
+// where set does not say: a key its action can't have (Choices) is its
+// default, a misfit; where two actions have one key, each of them off its
+// default goes back to it, a misfit, till no two share one (the defaults
+// are all different). The names in set that are no action's are notRead.
+func readKeys(set map[string]any) (s Set, misfits []terminu.Misfit, notRead []string) {
+	s = Default()
+	for id := range set {
+		if _, ok := byID(id); !ok {
+			notRead = append(notRead, "keys."+id)
+		}
+	}
+	for _, a := range Actions {
+		v, ok := set[a.ID()]
+		if !ok {
+			continue
+		}
+		if k, ok := v.(string); ok && slices.Contains(Choices(a), k) {
+			s[a] = k
+		} else {
+			misfits = append(misfits, terminu.Misfit{Key: "keys." + a.ID(), Was: fmt.Sprint(v), Now: Default()[a]})
+		}
+	}
+	for {
+		var back []Action
+		for _, a := range Actions {
+			if s[a] != Default()[a] && s.shared(a) {
+				back = append(back, a)
+			}
+		}
+		if len(back) == 0 {
+			return s, misfits, notRead
+		}
+		for _, a := range back {
+			misfits = append(misfits, terminu.Misfit{Key: "keys." + a.ID(), Was: s[a], Now: Default()[a]})
+			s[a] = Default()[a]
+		}
+	}
+}
+
+// shared says whether another action has a's key in s.
+func (s Set) shared(a Action) bool {
+	for _, b := range Actions {
+		if b != a && s[b] == s[a] {
+			return true
+		}
+	}
+	return false
+}
+
+// byID is the action whose ID is id.
+func byID(id string) (Action, bool) {
+	for _, a := range Actions {
+		if a.ID() == id {
+			return a, true
+		}
+	}
+	return 0, false
+}
+
+// String is s as the settings file has it: move_left: h, move_right: l…
+func (s Set) String() string {
+	var out []string
+	for _, a := range Actions {
+		out = append(out, a.ID()+": "+s[a])
+	}
+	return strings.Join(out, ", ")
+}
+
+// Fix writes the settings file at path again with s's value for each key
+// misfits name (tdp E3: a value that does not fit is written as its
+// default), the rest as it is.
+func Fix(path string, s Settings, misfits []terminu.Misfit) error {
+	m, err := read(path)
+	if err != nil {
+		return err
+	}
+	for _, f := range misfits {
+		switch {
+		case f.Key == "hint":
+			m["hint"] = s.Hint
+		case f.Key == "lines_per_level":
+			m["lines_per_level"] = s.PerLevel
+		case f.Key == "keys":
+			m["keys"] = keyMap(nil, s.Keys)
+		case strings.HasPrefix(f.Key, "keys."):
+			a, _ := byID(strings.TrimPrefix(f.Key, "keys."))
+			set, _ := m["keys"].(map[string]any) // a mapping, for one of its keys to misfit
+			set[a.ID()] = s.Keys[a]
+		}
+	}
+	return write(path, m)
+}
+
+// keyMap is the settings file's keys: set with s in it, a name of set's that
+// is no action's left as it is (tdp E3: a key tetru does not read stays);
+// a new one when set is nil.
+func keyMap(set map[string]any, s Set) map[string]any {
+	if set == nil {
+		set = map[string]any{}
+	}
+	for _, a := range Actions {
+		set[a.ID()] = s[a]
+	}
+	return set
 }
 
 // read is the settings file as a map; empty when there is none.
@@ -212,26 +333,6 @@ func read(path string) (map[string]any, error) {
 		return nil, err
 	}
 	return m, nil
-}
-
-// Hint says whether the hint shows, from the settings file at path (hint:
-// true or false): on when the file does not say (user, 2026-11-13: on at
-// first). A file that can't be read, or a hint neither true nor false, is
-// an error (tdp E3), the hint on.
-func Hint(path string) (bool, error) {
-	m, err := read(path)
-	if err != nil {
-		return true, err
-	}
-	v, ok := m["hint"]
-	if !ok {
-		return true, nil
-	}
-	on, ok := v.(bool)
-	if !ok {
-		return true, fmt.Errorf("hint: %v is neither true nor false", v)
-	}
-	return on, nil
 }
 
 // SaveHint writes on as the hint's switch into the settings file at path,
@@ -252,26 +353,6 @@ var PerLevels = []int{5, 10, 15, 20, 25}
 
 const DefaultPerLevel = 10
 
-// PerLevel says how many rows a level is, from the settings file at path
-// (lines_per_level: one of PerLevels): DefaultPerLevel when the file does
-// not say. A file that can't be read, or a number not offered, is an error
-// (tdp E3), with DefaultPerLevel.
-func PerLevel(path string) (int, error) {
-	m, err := read(path)
-	if err != nil {
-		return DefaultPerLevel, err
-	}
-	v, ok := m["lines_per_level"]
-	if !ok {
-		return DefaultPerLevel, nil
-	}
-	n, ok := v.(int)
-	if !ok || !slices.Contains(PerLevels, n) {
-		return DefaultPerLevel, fmt.Errorf("lines_per_level: %v is none of %v", v, PerLevels)
-	}
-	return n, nil
-}
-
 // SavePerLevel writes n as the rows a level into the settings file at path,
 // the rest as it is.
 func SavePerLevel(path string, n int) error {
@@ -290,11 +371,8 @@ func Save(path string, s Set) error {
 	if err != nil {
 		return err
 	}
-	set := map[string]string{}
-	for _, a := range Actions {
-		set[a.ID()] = s[a]
-	}
-	m["keys"] = set
+	set, _ := m["keys"].(map[string]any)
+	m["keys"] = keyMap(set, s)
 	return write(path, m)
 }
 

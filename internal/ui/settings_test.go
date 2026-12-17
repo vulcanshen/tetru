@@ -1,9 +1,11 @@
 package ui
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -81,7 +83,7 @@ func TestSettingsSetAKey(t *testing.T) {
 	if tt.keys[keys.RotateLeft] != "a" || !strings.Contains(row(d, 7), "a") {
 		t.Fatalf("rotate left is %q", tt.keys[keys.RotateLeft])
 	}
-	if s, err := keys.Load(tt.cfg); err != nil || s[keys.RotateLeft] != "a" {
+	if s, err := settingsIn(tt.cfg); err != nil || s.Keys[keys.RotateLeft] != "a" {
 		t.Fatalf("not kept in the settings: %v %v", s, err)
 	}
 	d.Press("!")
@@ -148,7 +150,7 @@ func TestEnterAndTheMovesAreThePlayers(t *testing.T) {
 	if tt.keys != want {
 		t.Fatalf("keys %v, not %v", tt.keys, want)
 	}
-	if s, err := keys.Load(tt.cfg); err != nil || s != want {
+	if s, err := settingsIn(tt.cfg); err != nil || s.Keys != want {
 		t.Fatalf("not kept in the settings: %v %v", s, err)
 	}
 	d.Press("T")
@@ -225,8 +227,8 @@ func TestSettingsSwitchTheHint(t *testing.T) {
 	if tt.hint || !d.Has(checkOff) {
 		t.Fatal("Enter did not switch the hint off")
 	}
-	if on, err := keys.Hint(tt.cfg); err != nil || on {
-		t.Fatalf("the hint off is not kept in the settings: %v %v", on, err)
+	if s, err := settingsIn(tt.cfg); err != nil || s.Hint {
+		t.Fatalf("the hint off is not kept in the settings: %v %v", s.Hint, err)
 	}
 	if again := NewTetru(); again.hint || again.hintF.Checked[0] {
 		t.Fatal("the next start has the hint on")
@@ -237,10 +239,10 @@ func TestSettingsSwitchTheHint(t *testing.T) {
 	}
 	d.Press("Esc")
 	d.Press("Enter")
-	if on, err := keys.Hint(tt.cfg); !tt.hint || err != nil || !on {
+	if s, err := settingsIn(tt.cfg); !tt.hint || err != nil || !s.Hint {
 		t.Fatal("Enter did not switch the hint back on")
 	}
-	if s, err := keys.Load(tt.cfg); err != nil || s != keys.Default() {
+	if s, err := settingsIn(tt.cfg); err != nil || s.Keys != keys.Default() {
 		t.Fatalf("the keys are not as they were: %v %v", s, err)
 	}
 }
@@ -316,8 +318,8 @@ func TestSettingsSetTheLinesALevel(t *testing.T) {
 	if tt.per != 25 || !d.Has(radioOn+" every 25 lines") || !d.Has(radioOff+" every 10 lines") {
 		t.Fatal("Enter did not choose 25 lines a level")
 	}
-	if n, err := keys.PerLevel(tt.cfg); err != nil || n != 25 {
-		t.Fatalf("25 lines a level not kept in the settings: %d %v", n, err)
+	if s, err := settingsIn(tt.cfg); err != nil || s.PerLevel != 25 {
+		t.Fatalf("25 lines a level not kept in the settings: %d %v", s.PerLevel, err)
 	}
 	if again := NewTetru(); again.per != 25 || again.perF.Selected != 4 {
 		t.Fatal("the next start is not at 25 lines a level")
@@ -339,12 +341,22 @@ func TestSettingsSetTheLinesALevel(t *testing.T) {
 	}
 }
 
+// settingsIn is what the settings file at path holds; an error when it
+// can't be read or has a value that does not fit.
+func settingsIn(path string) (keys.Settings, error) {
+	s, misfits, _, err := keys.Read(path)
+	if err == nil && len(misfits) > 0 {
+		err = fmt.Errorf("did not fit: %v", misfits)
+	}
+	return s, err
+}
+
 func TestBrokenSettingsAskToMoveAside(t *testing.T) {
 	t.Setenv("TETRU__DATA", t.TempDir())
 	dir := t.TempDir()
 	t.Setenv("TETRU__CONFIG", dir)
 	path := filepath.Join(dir, "config.yaml")
-	os.WriteFile(path, []byte("keys:\n  rotate_left: q\n"), 0o644)
+	os.WriteFile(path, []byte("hint: true\nkeys: [\n"), 0o644)
 	tt := NewTetru()
 	d := tdptest.Start(t, tt.App, 60, 32)
 	if !d.Has("MOVE ASIDE") || !d.Has("config.yaml.bak") {
@@ -354,22 +366,85 @@ func TestBrokenSettingsAskToMoveAside(t *testing.T) {
 	if _, err := os.Stat(path + ".bak"); err != nil {
 		t.Fatal("the broken file was not moved aside")
 	}
-	if tt.keys != keys.Default() {
-		t.Fatal("not the default keys after starting fresh")
+	if tt.keys != keys.Default() || !tt.hint || tt.per != keys.DefaultPerLevel {
+		t.Fatal("not the defaults after starting fresh")
 	}
-	// A hint neither true nor false: the same.
-	os.WriteFile(path, []byte("hint: maybe\n"), 0o644)
-	tt = NewTetru()
-	d = tdptest.Start(t, tt.App, 60, 32)
-	if !d.Has("MOVE ASIDE") || !tt.hint {
-		t.Fatal("a broken hint did not ask to move the settings aside")
+}
+
+// A value tetru can't use is not the file broken (tdp E3-28): a copy kept,
+// the value written again as its default (E3-29), a Warning toast and a
+// WARN each (E3-30); a key tetru does not read stays, an INFO at every
+// start (E3-38).
+func TestSettingsThatDoNotFit(t *testing.T) {
+	t.Setenv("TETRU__DATA", t.TempDir())
+	dir := t.TempDir()
+	t.Setenv("TETRU__CONFIG", dir)
+	path := filepath.Join(dir, "config.yaml")
+	body := "theme: dark\nkeys:\n  rotate_left: q\n  drop: f\nhint: maybe\nlines_per_level: 12\n"
+	os.WriteFile(path, []byte(body), 0o644)
+	tt := NewTetru()
+	d := tdptest.Start(t, tt.App, 120, 32)
+	if d.Has("MOVE ASIDE") || !d.Has("3 values in config.yaml did not fit") || !d.Has("config.yaml.bak") {
+		t.Fatalf("no Warning toast:\n%s", strings.Join(d.Screen(), "\n"))
 	}
-	// Lines a level that are not offered: the same, ten.
-	os.WriteFile(path, []byte("lines_per_level: 12\n"), 0o644)
+	if tt.keys[keys.RotateLeft] != "d" || tt.keys[keys.Drop] != "f" || !tt.hint || tt.per != keys.DefaultPerLevel {
+		t.Fatalf("not the defaults for what did not fit: %v %v %d", tt.keys, tt.hint, tt.per)
+	}
+	if b, _ := os.ReadFile(path + ".bak"); string(b) != body {
+		t.Fatalf("the copy is not the file as it was:\n%s", b)
+	}
+	if s, misfits, notRead, err := keys.Read(path); err != nil || len(misfits) > 0 || !slices.Equal(notRead, []string{"theme"}) || s.Keys[keys.Drop] != "f" {
+		t.Fatalf("written again: %v %v %v %v", s, misfits, notRead, err)
+	}
+	d.Press("!")
+	for _, w := range []string{`config.yaml: keys.rotate_left "q" did not fit; using "d"`, `config.yaml: hint "maybe" did not fit; using "true"`,
+		`config.yaml: lines_per_level "12" did not fit; using "10"`, "Not read: theme in "} {
+		if !d.Has(w) {
+			t.Fatalf("the App Log has no %q:\n%s", w, strings.Join(d.Screen(), "\n"))
+		}
+	}
+	// The next start: nothing more that does not fit; the key not read,
+	// again.
 	tt = NewTetru()
-	d = tdptest.Start(t, tt.App, 60, 32)
-	if !d.Has("MOVE ASIDE") || tt.per != 10 {
-		t.Fatal("broken lines a level did not ask to move the settings aside")
+	d = tdptest.Start(t, tt.App, 120, 32)
+	if d.Has("did not fit") {
+		t.Fatal("said again at the next start")
+	}
+	d.Press("!")
+	if !d.Has("Not read: theme in ") {
+		t.Fatal("the key not read not said at the next start")
+	}
+}
+
+// When the copy can't be made the file is left as it is, the defaults used
+// this once: an Error toast, the WARNs logged (tdp E3-32).
+func TestSettingsThatDoNotFitWithNoCopy(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no Unix modes to keep the copy from being made")
+	}
+	t.Setenv("TETRU__DATA", t.TempDir())
+	dir := t.TempDir()
+	t.Setenv("TETRU__CONFIG", dir)
+	path := filepath.Join(dir, "config.yaml")
+	body := "hint: maybe\n"
+	os.WriteFile(path, []byte(body), 0o644)
+	os.Chmod(dir, 0o555)
+	t.Cleanup(func() { os.Chmod(dir, 0o755) })
+	if f, err := os.Create(filepath.Join(dir, "probe")); err == nil {
+		f.Close()
+		t.Skip("the directory is still writable (run as root?)")
+	}
+	tt := NewTetru()
+	d := tdptest.Start(t, tt.App, 120, 32)
+	if !d.Has("config.yaml.bak could not be made") || d.Has("defaults used") || !tt.hint {
+		t.Fatalf("no Error toast:\n%s", strings.Join(d.Screen(), "\n"))
+	}
+	if b, _ := os.ReadFile(path); string(b) != body {
+		t.Fatalf("the file was written:\n%s", b)
+	}
+	d.Press("!")
+	if !d.Has(`config.yaml: hint "maybe" did not fit; using "true"`) {
+		t.Fatal("no WARN")
 	}
 }
 
@@ -390,7 +465,7 @@ func TestAKeyInUseIsRefused(t *testing.T) {
 		if !d.Has("Can't use ["+c.key+"] for Rotate left") || !d.Has(c.why) || tt.keys[keys.RotateLeft] != "d" {
 			t.Fatalf("%s for Rotate left: kept %q, no Warning", c.key, tt.keys[keys.RotateLeft])
 		}
-		if s, err := keys.Load(tt.cfg); err != nil || s[keys.RotateLeft] != "d" {
+		if s, err := settingsIn(tt.cfg); err != nil || s.Keys[keys.RotateLeft] != "d" {
 			t.Fatalf("a refused key was written: %v %v", s, err)
 		}
 		d.Advance(5 * time.Second) // the toast goes
@@ -422,7 +497,7 @@ func TestSpaceIsATurnOrTheDropIfThePlayerChooses(t *testing.T) {
 	if tt.keys[keys.Drop] != "Space" || !d.Has("[Space] is now Drop while you play") || !d.Has("For the menu, press [Esc] first") {
 		t.Fatalf("Space for Drop: %q, or no Warning", tt.keys[keys.Drop])
 	}
-	if s, err := keys.Load(tt.cfg); err != nil || s[keys.Drop] != "Space" {
+	if s, err := settingsIn(tt.cfg); err != nil || s.Keys[keys.Drop] != "Space" {
 		t.Fatalf("not kept in the settings: %v %v", s, err)
 	}
 	d.Advance(5 * time.Second)
@@ -459,7 +534,7 @@ func TestSpaceIsATurnOrTheDropIfThePlayerChooses(t *testing.T) {
 	d.Press("Esc") // ? closes
 	d.Press("Esc") // the game pauses, out of the mode
 	d.Press("Space")
-	if !d.Has("[Enter] Resume") || !d.Has("[x] End game") {
+	if !d.Has("[Enter] Resume") || !d.Has("[e]nd game") {
 		t.Fatal("paused, Space did not open PLAYGROUND's Space menu")
 	}
 	d.Press("Esc")

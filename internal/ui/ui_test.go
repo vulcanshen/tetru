@@ -16,6 +16,7 @@ import (
 	"github.com/vulcanshen/tetru/internal/game"
 	"github.com/vulcanshen/tetru/internal/keys"
 	"github.com/vulcanshen/tetru/internal/scores"
+	"github.com/vulcanshen/tetru/internal/state"
 )
 
 // newTetru is tetru keeping its scores in a directory of the test's own,
@@ -24,6 +25,7 @@ func newTetru(t *testing.T) *Tetru {
 	t.Helper()
 	t.Setenv("TETRU__DATA", t.TempDir())
 	t.Setenv("TETRU__CONFIG", t.TempDir())
+	t.Setenv("TETRU__STATE", "")
 	tt := NewTetru()
 	tt.seed = func() uint64 { return 1 }
 	return tt
@@ -50,9 +52,9 @@ func keepAs(d *tdptest.Driver, name string) {
 // kept is what the scores' file holds.
 func kept(t *testing.T) []scores.Score {
 	t.Helper()
-	all, err := scores.Load(scores.Path())
-	if err != nil {
-		t.Fatal(err)
+	all, misfits, err := scores.Read(scores.Path())
+	if err != nil || misfits != nil {
+		t.Fatal(misfits, err)
 	}
 	return all
 }
@@ -118,20 +120,23 @@ func TestTetruScreen(t *testing.T) {
 		if r := row(d, 0); !strings.Contains(r, "[T]ETRU") || !strings.Contains(r, "[R]ANK") || !strings.Contains(r, "[S]ETTINGS") {
 			t.Fatalf("chips %q", r)
 		}
-		if r := row(d, 2); !strings.HasPrefix(r, "┏") || !strings.Contains(r, "[1] PLAYGROUND") || !strings.HasSuffix(r, "┓") {
-			t.Fatalf("not PLAYGROUND alone, focused, the whole width: %q", r)
+		// PLAYGROUND, focused, and at its right the signs, a thin frame each
+		// with no [N] (tdp panel.17).
+		if r := row(d, 2); !strings.HasPrefix(r, "┏") || !strings.Contains(r, "[1] PLAYGROUND") || !strings.Contains(r, "┓┌") || !strings.Contains(r, "NEXT") || !strings.HasSuffix(r, "┐") {
+			t.Fatalf("not PLAYGROUND with NEXT at its right: %q", r)
 		}
-		if r := row(d, 3); !strings.Contains(r, "┌─ NEXT ─") || !strings.HasSuffix(r, "┐ ┃") {
-			t.Fatalf("NEXT is not a box in PLAYGROUND at its right: %q", r)
+		// One sign of the pieces to come, the next alone (user, 2026-11-16).
+		if d.Has("NEXT 1") || d.Has("NEXT 2") || !d.Has("INFO") || !d.Has("KEYS") || d.Has("[2]") || d.Has("[3]") || d.Has("[4]") {
+			t.Fatal("a sign for each piece to come, no INFO or KEYS, or a sign numbered")
 		}
-		// One box, the next piece alone (user, 2026-11-16).
-		if d.Has("NEXT 1") || d.Has("NEXT 2") || !d.Has("┌─ INFO ─") || !d.Has("┌─ KEYS ─") || d.Has("[2]") || d.Has("[3]") || d.Has("[4]") {
-			t.Fatal("a box for each piece to come, no INFO or KEYS box, or a box numbered")
+		// The clears on PLAYGROUND's first row, a cell in (user, 2026-12-17).
+		if r := row(d, 3); !strings.HasPrefix(r, "┃ ▰▱▱▱ 0   ▰▰▱▱ 0   ▰▰▰▱ 0   ▰▰▰▰ 0 ") {
+			t.Fatalf("the clears are not over the field: %q", r)
 		}
-		// The column as wide however wide the screen (user, 2026-11-12).
-		for _, c := range []struct{ w, f, c int }{{58, 34, 23}, {75, 51, 23}, {148, 124, 23}} {
-			if f, cw, k := split(c.w, 27); f != c.f || cw != c.c || k != 1 {
-				t.Fatalf("PLAYGROUND's body %d wide: the field's %d, the column %d, %d times", c.w, f, cw, k)
+		// The signs as wide however wide the screen (user, 2026-11-12).
+		for _, w := range []int{60, 77, 150} {
+			if r := screenLayout(w, 29); r[0].W != w-sideW || r[1].W != sideW || r[3].Y+r[3].H != 29 {
+				t.Fatalf("%d wide: %v", w, r)
 			}
 		}
 		if !d.Has("Enter:play") {
@@ -140,7 +145,73 @@ func TestTetruScreen(t *testing.T) {
 	})
 }
 
-func TestTheBoxesAreNeverFocused(t *testing.T) {
+// The line at PLAYGROUND's right moves on its < and >, kept in the state
+// file for that width, and back on = (tdp screen.9).
+func TestTheLineIsKept(t *testing.T) {
+	_, d := open(t, 80, 32)
+	path := state.Path()
+	col := func(r string) int { before, _, _ := strings.Cut(r, "┓"); return terminu.Width(before) }
+	signsAt := func() int { return col(row(d, 2)) }
+	at := signsAt()
+	d.Press("<")
+	if signsAt() != at-2 {
+		t.Fatalf("< moved the line from %d to %d", at, signsAt())
+	}
+	if l, _, _, err := state.Read(path); err != nil || len(l["Tetru"].Widths[80]) != 1 {
+		t.Fatalf("not kept: %v %v", l, err)
+	}
+	// At 60 columns PLAYGROUND and the signs are at their least.
+	d.Resize(60, 32)
+	d.Press(">")
+	if !d.Has("NEXT is at its minimum width") {
+		t.Fatal("> at 60 columns said nothing")
+	}
+	tt2 := NewTetru()
+	d2 := tdptest.Start(t, tt2.App, 80, 32)
+	if col(row(d2, 2)) != at-2 {
+		t.Fatal("the line not where it was left at the next start")
+	}
+	d2.Press("=")
+	if col(row(d2, 2)) != at {
+		t.Fatal("= did not put the line back")
+	}
+	if l, _, _, _ := state.Read(path); l != nil {
+		t.Fatalf("still kept after =: %v", l)
+	}
+}
+
+// A state file that can't be read asks to be moved aside; lines tetru
+// can't read are kept in a copy and taken out (tdp E3).
+func TestBrokenState(t *testing.T) {
+	t.Setenv("TETRU__DATA", t.TempDir())
+	t.Setenv("TETRU__CONFIG", t.TempDir())
+	dir := t.TempDir()
+	t.Setenv("TETRU__STATE", dir)
+	path := filepath.Join(dir, "state.yaml")
+	os.WriteFile(path, []byte("lines: [\n"), 0o644)
+	d := tdptest.Start(t, NewTetru().App, 80, 32)
+	if !d.Has("MOVE ASIDE") || !d.Has("state.yaml.bak") {
+		t.Fatal("a broken state file did not ask to move it aside")
+	}
+	d.Press("Enter")
+	if _, err := os.Stat(path + ".bak"); err != nil {
+		t.Fatal("not moved aside")
+	}
+	os.WriteFile(path, []byte("lines: wide\ntheme: dark\n"), 0o644)
+	d = tdptest.Start(t, NewTetru().App, 120, 32)
+	if d.Has("MOVE ASIDE") || !d.Has("1 entry in state.yaml did not fit") {
+		t.Fatalf("no Warning toast:\n%s", strings.Join(d.Screen(), "\n"))
+	}
+	if b, _ := os.ReadFile(path); string(b) != "theme: dark\n" {
+		t.Fatalf("written again:\n%s", b)
+	}
+	d.Press("!")
+	if !d.Has("Not read: theme in ") {
+		t.Fatal("the key not read not said")
+	}
+}
+
+func TestTheSignsAreNeverFocused(t *testing.T) {
 	_, d := open(t, 77, 32)
 	if d.Has("Tab|1–4:panels") || d.Has("Tab:") {
 		t.Fatal("the footer has keys to other panels")
@@ -153,17 +224,33 @@ func TestTheBoxesAreNeverFocused(t *testing.T) {
 	}
 }
 
-func TestNarrowDrawsTheBoxesWithNoFrames(t *testing.T) {
+func TestNarrowDrawsPlaygroundAlone(t *testing.T) {
 	_, d := open(t, 50, 32)
-	if d.Has("NEXT") || d.Has("INFO") || !d.Has("[1] PLAYGROUND") || !d.Has("Level: 1   Lines: 0") || !d.Has("Score: 0") {
-		t.Fatal("narrow, the boxes are framed, or the level, the rows and the score are not over the field")
+	if d.Has("NEXT") || d.Has("INFO") || !d.Has("[1] PLAYGROUND") {
+		t.Fatal("narrow, the signs are drawn")
+	}
+	// The clears, then the level, the rows and the score, over the field
+	// (user, 2026-12-17: on a line, never hidden).
+	at := -1
+	for i, r := range d.Screen() {
+		if strings.Contains(r, "┃ ▰▱▱▱ 0   ▰▰▱▱ 0   ▰▰▰▱ 0   ▰▰▰▰ 0 ") {
+			at = i
+		}
+	}
+	if at < 0 || !strings.Contains(row(d, at+1), "┃ Level: 1   Lines: 0    Score: 0 ") {
+		t.Fatalf("narrow, the clears and the stats are not over the field:\n%s", strings.Join(d.Screen(), "\n"))
 	}
 	if got := widest(d); got != fieldW+boxW {
-		t.Fatalf("narrow, PLAYGROUND draws %d pixels a row, not the field and the boxes", got)
+		t.Fatalf("narrow, PLAYGROUND draws %d pixels a row, not the field and the box", got)
 	}
 }
 
+// The least size is a row lower, the clears out of INFO (user,
+// 2026-12-17: a MacBook's terminal 29 rows under tmux was too low).
 func TestLeastSizeIsTheGameAlone(t *testing.T) {
+	if minW != 42 || minH != 31 {
+		t.Fatalf("the least size %d×%d, not 42×31", minW, minH)
+	}
 	_, d := open(t, minW, minH)
 	if d.Has("needs a terminal") {
 		t.Fatalf("%d×%d is under the least size", minW, minH)
@@ -175,19 +262,19 @@ func TestLeastSizeIsTheGameAlone(t *testing.T) {
 		t.Fatalf("narrow, at the least size, %d pixels, not all of the field and the box", got)
 	}
 	d.Resize(minW-1, minH)
-	if !d.Has("needs a terminal of at least 42×32") {
+	if !d.Has("needs a terminal of at least 42×31") {
 		t.Fatal("no size message under the least size")
 	}
 	d.Resize(narrowBelow, minH)
-	if !d.Has("Esc    pause") {
-		t.Fatal("wide, at the least height, INFO's last row is cut")
+	if !d.Has("Esc    pause") || !d.Has("Score: 0") || strings.Count(strings.Join(d.Screen(), ""), pixelGlyph) != fieldW*sceneH+boxW*boxH {
+		t.Fatal("wide, at the least height, a sign or the field is cut")
 	}
 }
 
 func TestPictureGrowsTwiceOnALargeTerminal(t *testing.T) {
-	_, d := open(t, 150, 54)
-	if _, cw, k := split(148, 49); k != 2 || cw != 2*2*boxW+2 || widest(d) != 2*(fieldW+boxW) {
-		t.Fatalf("150×54: %d times, the column %d wide, %d pixels a row", k, cw, widest(d))
+	_, d := open(t, 150, 56)
+	if r := screenLayout(150, 53); scale(r[0].W-2, r[0].H-2) != 2 || r[1].W != 2*2*boxW+2 || widest(d) != 2*(fieldW+boxW) {
+		t.Fatalf("150×56: the signs %d wide, %d pixels a row", r[1].W, widest(d))
 	}
 	at := func(s string) int {
 		for i, r := range d.Screen() {
@@ -200,9 +287,9 @@ func TestPictureGrowsTwiceOnALargeTerminal(t *testing.T) {
 	if got := at("INFO") - at("NEXT"); got != 2*boxH+2 {
 		t.Fatalf("NEXT is %d high, not twice", got)
 	}
-	d.Resize(150, 40)
-	if _, _, k := split(148, 35); k != 1 || strings.Count(strings.Join(d.Screen(), ""), pixelGlyph) != fieldW*sceneH+boxW*boxH {
-		t.Fatalf("150×40, too low for twice: %d times, the pixels not each drawn once", k)
+	d.Resize(150, 54)
+	if strings.Count(strings.Join(d.Screen(), ""), pixelGlyph) != fieldW*sceneH+boxW*boxH {
+		t.Fatal("150×54, too low for twice: the pixels not each drawn once")
 	}
 }
 
@@ -228,12 +315,13 @@ func TestStatsInInfo(t *testing.T) {
 	}
 }
 
-// INFO has the clears under the score, a line each, at 60 × 32 with KEYS
-// whole under it (user, 2026-11-16: how many times one row, two, three,
-// four at once; Single, Double, Triple, Quad).
-func TestTheClearsInInfo(t *testing.T) {
+// The clears are a row over the field, an icon and a count each; INFO has
+// the level, the rows and the score, a line each, at 60 × 32 with KEYS
+// whole under it (user, 2026-12-17: the clears out of INFO, ▰ and ▱ in
+// place of Single, Double, Triple, Quad).
+func TestTheClearsOverTheField(t *testing.T) {
 	tt, d := open(t, 60, 32)
-	want := []string{"│ Level: 1 ", "│ Lines: 0 ", "│ Score: 0 ", "│ Single: 0 ", "│ Double: 0 ", "│ Triple: 0 ", "│ Quad: 0 "}
+	want := []string{"│ Level: 1 ", "│ Lines: 0 ", "│ Score: 0 ", "└"}
 	at := -1
 	for i, r := range d.Screen() {
 		if strings.Contains(r, want[0]) {
@@ -245,19 +333,30 @@ func TestTheClearsInInfo(t *testing.T) {
 			t.Fatalf("INFO's line %d is not %q", i+1, s)
 		}
 	}
-	if !d.Has("Esc    pause") || !d.Has("Space  menu") {
-		t.Fatal("KEYS is cut at 60 × 32")
+	if d.Has("Single") || !d.Has("Esc    pause") || !d.Has("Space  menu") {
+		t.Fatal("the clears' names still in INFO, or KEYS cut at 60 × 32")
 	}
 	play(d)
 	clearOf(t, tt, 2)
 	d.Advance(game.ClearTime(2))
-	if !d.Has("Lines: 2") || !d.Has("Double: 1") || !d.Has("Single: 0") || !d.Has("Quad: 0") {
-		t.Fatal("INFO does not follow the clears")
+	if !d.Has("Lines: 2") || !strings.HasPrefix(row(d, 3), "┃ ▰▱▱▱ 0   ▰▰▱▱ 1   ▰▰▰▱ 0   ▰▰▰▰ 0 ") {
+		t.Fatalf("the clears not followed: %q", row(d, 3))
 	}
-	tt.g.Clears = [4]int{12, 3, 1, 4}
+	// The counts but the last a fixed width: an icon stays where it is as
+	// the count before it grows (tdp L2).
+	col := func(s string) int { r, _, _ := strings.Cut(row(d, 3), s); return terminu.Width(r) }
+	before := col("▰▰▰▰")
+	tt.g.Clears = [4]int{12, 3, 100, 4}
 	d.Advance(frame)
-	if !d.Has("Single: 12") || !d.Has("Double: 3") || !d.Has("Triple: 1") || !d.Has("Quad: 4") {
-		t.Fatal("INFO does not show each clear's count")
+	if !strings.HasPrefix(row(d, 3), "┃ ▰▱▱▱ 12  ▰▰▱▱ 3   ▰▰▰▱ 100 ▰▰▰▰ 4 ") || col("▰▰▰▰") != before {
+		t.Fatalf("each clear's count not in its place: %q", row(d, 3))
+	}
+	// Three figures each fit at 60 columns, the cell before the first
+	// given up.
+	tt.g.Clears = [4]int{123, 456, 789, 100}
+	d.Advance(frame)
+	if r := row(d, 3); !strings.HasPrefix(r, "┃▰▱▱▱ 123 ▰▰▱▱ 456 ▰▰▰▱ 789 ▰▰▰▰ 100┃") {
+		t.Fatalf("three figures each cut at 60 columns: %q", r)
 	}
 }
 
@@ -315,8 +414,10 @@ func TestPlay(t *testing.T) {
 		if r := row(d, 31); !strings.HasPrefix(r, "Space:menu ?:help d|k:rotate Enter:drop r:restart Esc:pause") {
 			t.Fatalf("footer %q", r)
 		}
-		if strings.Contains(row(d, 30), "Enter:") {
-			t.Fatal("PLAYGROUND's hint stays in the Gaming mode")
+		// In the mode PLAYGROUND's border hints the mode's keys, not its own
+		// Enter:play (tdp K11, panel.1).
+		if r := row(d, 30); strings.Contains(r, "Enter:play") || !strings.Contains(r, "d|k:rotate Enter:drop r:restart") {
+			t.Fatalf("PLAYGROUND's hint in the Gaming mode %q", r)
 		}
 		at := tt.g.At
 		d.Press("h")
@@ -492,7 +593,7 @@ func TestNewAndEndGameFromTheMenuCloseIt(t *testing.T) {
 
 	d.Press("Esc")
 	d.Press("Space")
-	d.Press("x") // no points
+	d.Press("e") // no points
 	d.Press("Enter")
 	if !tt.g.Over || d.Has("PANEL OPERATION") || tt.App.Covered() {
 		t.Fatal("the menu's End game, its confirm taken, left the menu open, or did not end")
@@ -517,7 +618,7 @@ func TestEscPausesEnterResumes(t *testing.T) {
 		t.Fatal("the game went on paused")
 	}
 	d.Press("Space")
-	if !d.Has("[Enter] Resume") || !d.Has("[n]ew game") || !d.Has("[x] End game") {
+	if !d.Has("[Enter] Resume") || !d.Has("[n]ew game") || !d.Has("[e]nd game") {
 		t.Fatal("the Space menu paused is not Resume, New game and End game")
 	}
 	d.Press("Esc")
@@ -631,7 +732,7 @@ func TestNameWithTrickyCharacters(t *testing.T) {
 		play(d)
 		d.Press("j")
 		d.Press("Esc") // paused
-		d.Press("x")
+		d.Press("e")
 		d.Paste(name)
 		d.Press("Enter")
 		want := []rune(name) // a paste is cut at the most a name has
@@ -741,7 +842,7 @@ func TestNoPointsNotKept(t *testing.T) {
 	play(d)
 	d.Press("Esc") // paused
 	// Asked every time, as a game worth keeping is (tdp F6).
-	d.Press("x")
+	d.Press("e")
 	if tt.g.Over || !d.Has("END GAME") || !d.Has("This game ends, not kept: no points.") || !d.Has("End this game?") || !d.Has("Enter:end") {
 		t.Fatal("End game with no points did not ask first")
 	}
@@ -749,7 +850,7 @@ func TestNoPointsNotKept(t *testing.T) {
 	if tt.g.Over || d.Has("END GAME") {
 		t.Fatal("Esc on End game's confirm ended the game")
 	}
-	d.Press("x")
+	d.Press("e")
 	d.Press("Enter")
 	if !tt.g.Over || len(kept(t)) != 0 || d.Has("nothing is kept") {
 		t.Fatal("a game with no points was kept, did not end, or said so after")
@@ -767,13 +868,13 @@ func TestNoPointsNotKept(t *testing.T) {
 
 func TestEndGameAsksAndKeeps(t *testing.T) {
 	tt, d := open(t, 60, 32)
-	if a := tt.gameP.Actions[2]; a.Key != "x" || !a.Disabled() {
+	if a := tt.gameP.Actions[2]; a.Key != "e" || !a.Disabled() {
 		t.Fatal("End game is not disabled with no game")
 	}
 	play(d)
 	d.Press("j")
 	d.Press("Esc") // paused
-	d.Press("x")
+	d.Press("e")
 	if !d.Has("END GAME") || !d.Has("1 points: who played?") || !d.Has("Enter:end") {
 		t.Fatal("End game did not ask who played, saying the points")
 	}
@@ -781,7 +882,7 @@ func TestEndGameAsksAndKeeps(t *testing.T) {
 	if tt.g.Over || len(kept(t)) != 0 {
 		t.Fatal("Esc on the name ended the game")
 	}
-	d.Press("x")
+	d.Press("e")
 	d.Type("amy")
 	d.Press("Enter")
 	if all := kept(t); !tt.g.Over || len(all) != 1 || all[0].Name != "amy" {
@@ -937,12 +1038,12 @@ func TestOneRowFlashesFadesThenTheStackComesDown(t *testing.T) {
 	if g.At != at || !tt.playing() {
 		t.Fatal("the piece was played while the row goes")
 	}
-	// At 60 × 32 PLAYGROUND's body is 58 × 27, the field 24 columns in the middle
-	// of its 34 at the left: at column 5 of the body, screen column 6; row
-	// y of it on screen row 4 + y.
+	// At 60 × 32 PLAYGROUND's body is 35 × 27, the field 24 columns in its
+	// middle: at column 5 of the body, screen column 6; row y of it, under
+	// the clears and a line, on screen row 5 + y.
 	y := game.Rows - 1
 	first := func() int {
-		r := []rune(row(d, 4+y))
+		r := []rune(row(d, 5+y))
 		for i, c := range r {
 			if string(c) == pixelGlyph {
 				return terminu.Width(string(r[:i]))
@@ -955,7 +1056,7 @@ func TestOneRowFlashesFadesThenTheStackComesDown(t *testing.T) {
 	}
 	// has says whether the row going is drawn in one of colours.
 	has := func(colours ...string) bool {
-		r := tt.gameP.Body.Draw(58, 27, true)[1+y]
+		r := tt.gameP.Body.Draw(35, 27, true)[2+y]
 		for _, c := range colours {
 			if strings.Contains(r, c) {
 				return true
@@ -1089,7 +1190,7 @@ func TestQuitKeepsTheGameAndTheNextStartGoesOn(t *testing.T) {
 	if g.Cell(0, game.Rows-1) != 4 || g.Cell(1, game.Rows-1) != 5 || g.Cell(2, game.Rows-1) != 0 {
 		t.Fatal("the stack saved is not back, each block its piece's")
 	}
-	if !g.Counted || g.Clears != [4]int{3, 1, 0, 0} || !d.Has("Single: 3") || !d.Has("Double: 1") {
+	if !g.Counted || g.Clears != [4]int{3, 1, 0, 0} || !d.Has("▰▱▱▱ 3   ▰▰▱▱ 1   ▰▰▰▱ 0   ▰▰▰▰ 0") {
 		t.Fatalf("the clears saved are not back: %v, counted %v", g.Clears, g.Counted)
 	}
 	// The colours back as they were (user, 2026-11-13).
@@ -1104,7 +1205,7 @@ func TestQuitKeepsTheGameAndTheNextStartGoesOn(t *testing.T) {
 		t.Fatal("Enter did not go on with it")
 	}
 	d.Press("Esc") // paused
-	d.Press("x")
+	d.Press("e")
 	d.Type("amy")
 	d.Press("Enter")
 	if all := kept(t); len(all) != 1 || all[0].Score != score {
@@ -1126,10 +1227,10 @@ func TestAGameSavedWithNoClearsHasThemNotKnown(t *testing.T) {
 	}
 	tt := NewTetru()
 	d := tdptest.Start(t, tt.App, 60, 32)
-	if tt.g == nil || tt.g.Counted || !d.Has("Lines: 25") || !d.Has("Single: -") || !d.Has("Quad: -") {
+	if tt.g == nil || tt.g.Counted || !d.Has("Lines: 25") || !d.Has("▰▱▱▱ -   ▰▰▱▱ -   ▰▰▰▱ -   ▰▰▰▰ -") {
 		t.Fatal("a game saved with no clears is not taken up with them not known")
 	}
-	d.Press("x")
+	d.Press("e")
 	d.Type("old")
 	d.Press("Enter")
 	all := kept(t)
@@ -1142,7 +1243,8 @@ func TestAGameSavedWithNoClearsHasThemNotKnown(t *testing.T) {
 	}
 }
 
-// Rank has each score's rows and clears, as INFO has them; a score kept
+// Rank has each score's rows and clears, as PLAYGROUND has them, headed by
+// the same icons (user, 2026-12-17); a score kept
 // before they were (v0.3.1 or before) has - for them. At 60 columns all
 // but the time fit; wider, the time is back (user, 2026-11-16).
 func TestRankHasTheRowsAndTheClears(t *testing.T) {
@@ -1160,14 +1262,14 @@ func TestRankHasTheRowsAndTheClears(t *testing.T) {
 	tt := NewTetru()
 	d := tdptest.Start(t, tt.App, 60, 32)
 	d.Press("R")
-	head := regexp.MustCompile(`#\s+NAME\s+SCORE\s+LINES\s+SINGLE\s+DOUBLE\s+TRIPLE\s+QUAD\s`)
+	head := regexp.MustCompile(`#\s+NAME\s+SCORE\s+LINES\s+▰▱▱▱\s+▰▰▱▱\s+▰▰▰▱\s+▰▰▰▰\s`)
 	if r := row(d, 3); !head.MatchString(r) || strings.Contains(r, "TIME") {
 		t.Fatalf("at 60 columns the header is %q", r)
 	}
 	if r := row(d, 4); !regexp.MustCompile(`1\s+VULCAN\s+123,456\s+212\s+61\s+28\s+11\s+15\D`).MatchString(r) {
 		t.Fatalf("the first is %q", r)
 	}
-	if r := row(d, 5); !regexp.MustCompile(`2\s+A Ve\S*…\s+7,300\s+-\s+-\s+-\s+-\s`).MatchString(r) {
+	if r := row(d, 5); !regexp.MustCompile(`2\s+A Ve[^…]*…\s+7,300\s+-\s+-\s+-\s+-\s`).MatchString(r) {
 		t.Fatalf("the second, kept before the rows and the clears, is %q", r)
 	}
 	d.Resize(100, 32)
@@ -1176,7 +1278,7 @@ func TestRankHasTheRowsAndTheClears(t *testing.T) {
 	}
 	// Narrower still, the clears go, the most common first, the rows last.
 	d.Resize(48, 32)
-	if r := row(d, 3); !strings.Contains(r, "LINES") || strings.Contains(r, "SINGLE") || !strings.Contains(r, "QUAD") {
+	if r := row(d, 3); !strings.Contains(r, "LINES") || strings.Contains(r, "▰▱▱▱") || !strings.Contains(r, "▰▰▰▰") {
 		t.Fatalf("at 48 columns the header is %q", r)
 	}
 }
@@ -1188,7 +1290,7 @@ func TestTheScoreKeepsTheRowsAndTheClears(t *testing.T) {
 	clearOf(t, tt, 3)
 	d.Advance(game.ClearTime(3))
 	d.Press("Esc")
-	d.Press("x")
+	d.Press("e")
 	d.Type("amy")
 	d.Press("Enter")
 	all := kept(t)
@@ -1257,6 +1359,68 @@ func TestBrokenScoresAskToMoveAside(t *testing.T) {
 	}
 }
 
+// What tetru can't use in the scores is not the file broken (tdp E3-28): a
+// copy kept, the file written again without it (E3-29), a Warning toast and
+// a WARN each (E3-30).
+func TestScoresThatDoNotFit(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("TETRU__DATA", dir)
+	t.Setenv("TETRU__CONFIG", t.TempDir())
+	path := filepath.Join(dir, "scores.yaml")
+	body := "scores:\n  - name: ann\n    score: lots\n  - name: bob\n    score: 70\n    lines: -1\n"
+	os.WriteFile(path, []byte(body), 0o644)
+	tt := NewTetru()
+	d := tdptest.Start(t, tt.App, 120, 32)
+	if d.Has("can't be read") || !d.Has("1 value and 1 entry in scores.yaml did not fit") || !d.Has("scores.yaml.bak") {
+		t.Fatalf("no Warning toast:\n%s", strings.Join(d.Screen(), "\n"))
+	}
+	if b, _ := os.ReadFile(path + ".bak"); string(b) != body {
+		t.Fatalf("the copy is not the file as it was:\n%s", b)
+	}
+	if all := kept(t); len(all) != 1 || all[0].Name != "bob" || all[0].Score != 70 || all[0].Lines != nil {
+		t.Fatalf("written again %+v", all)
+	}
+	d.Press("R")
+	if !d.Has("bob") || d.Has("ann") {
+		t.Fatalf("Rank:\n%s", strings.Join(d.Screen(), "\n"))
+	}
+	d.Press("!")
+	for _, w := range []string{`scores.yaml: score 1 (score "lots") did not fit; taken out`, `scores.yaml: score 2 lines "-1" did not fit; using "not known"`} {
+		if !d.Has(w) {
+			t.Fatalf("the App Log has no %q:\n%s", w, strings.Join(d.Screen(), "\n"))
+		}
+	}
+}
+
+// A value of the game saved that tetru can't use is its default (tdp
+// E3-28): a copy kept, a Warning toast and a WARN; the game goes on with it.
+func TestSavedGameThatDoesNotFit(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("TETRU__DATA", dir)
+	t.Setenv("TETRU__CONFIG", t.TempDir())
+	path := filepath.Join(dir, "game.yaml")
+	body := "level: 16\nlines: 35\nscore: 900\nstack:\n" + strings.Repeat("  - \"............\"\n", game.Rows)
+	os.WriteFile(path, []byte(body), 0o644)
+	tt := NewTetru()
+	d := tdptest.Start(t, tt.App, 120, 32)
+	if d.Has("MOVE ASIDE") || !d.Has("1 value in game.yaml did not fit") || !d.Has("game.yaml.bak") {
+		t.Fatalf("no Warning toast:\n%s", strings.Join(d.Screen(), "\n"))
+	}
+	if tt.g == nil || tt.g.Level != 1 || tt.g.Score != 900 || tt.g.Lines != 35 {
+		t.Fatalf("not taken up with level 1: %+v", tt.g)
+	}
+	if b, _ := os.ReadFile(path + ".bak"); string(b) != body {
+		t.Fatalf("the copy is not the file as it was:\n%s", b)
+	}
+	if stashed() {
+		t.Fatal("the game saved not removed once taken up")
+	}
+	d.Press("!")
+	if w := `game.yaml: level "16" did not fit; using "1"`; !d.Has(w) {
+		t.Fatalf("the App Log has no %q", w)
+	}
+}
+
 func TestSplashIsTheIcon(t *testing.T) {
 	docs, err := os.ReadFile("../../docs/icon.svg")
 	if err != nil {
@@ -1287,7 +1451,7 @@ func TestPopupsOverTheGameAtEveryWidth(t *testing.T) {
 			d.Press("Esc")
 			d.Press("Esc") // pauses: the popup
 			d.Press("Esc")
-			d.Press("x")
+			d.Press("e")
 			d.Press("Esc")
 			d.Press("n")
 			d.Press("Esc")
@@ -1327,7 +1491,7 @@ func TestRankKeepsTheBestTwentyWithTheirPlaces(t *testing.T) {
 	play(d)
 	tt.g.Score = 150 // under the twentieth
 	d.Press("Esc")   // paused
-	d.Press("x")
+	d.Press("e")
 	if tt.g.Over || !d.Has("END GAME") || !d.Has("This game ends, not kept: 150 points, not in the best 20.") || d.Has("who played") {
 		t.Fatal("End game with a game not in the best twenty did not ask first, saying why it is not kept")
 	}
@@ -1344,7 +1508,7 @@ func TestRankKeepsTheBestTwentyWithTheirPlaces(t *testing.T) {
 	tt.g.Score = 5000
 	d.Press("Esc")
 	d.Press("Esc")
-	d.Press("x")
+	d.Press("e")
 	d.Press("Enter") // ANON
 	all = kept(t)
 	if len(all) != scores.Most || all[len(all)-1].Score != 5000 || all[0].Name != "p2" {
@@ -1421,18 +1585,18 @@ func clearOf(t *testing.T, tt *Tetru, n int) *game.Game {
 }
 
 // fieldAt is where the field is in PLAYGROUND's body w × h, drawn once: from
-// column x0 to x1, in the field's share fw wide.
+// column x0 to x1, in the body fw wide.
 func fieldAt(w, h int) (x0, x1, fw int) {
-	fw, _, _ = split(w, h)
-	x0 = (fw - 2*fieldW) / 2
-	return x0, x0 + 2*fieldW, fw
+	x0 = (w - 2*fieldW) / 2
+	return x0, x0 + 2*fieldW, w
 }
 
 func TestClearsByHowManyRows(t *testing.T) {
 	tt, _ := open(t, 80, 32)
-	// At 80 × 32 PLAYGROUND's body is 78 × 27.
-	x0, x1, fw := fieldAt(78, 27)
-	bottom := func() string { return tt.gameP.Body.Draw(78, 27, true)[1+game.Rows-1] }
+	// At 80 × 32 PLAYGROUND's body is 55 × 27, the field under the clears
+	// and a line.
+	x0, x1, fw := fieldAt(55, 27)
+	bottom := func() string { return tt.gameP.Body.Draw(55, 27, true)[2+game.Rows-1] }
 	plain := regexp.MustCompile("\x1b\\[[0-9;]*m")
 	const white, ground = "255;255;255", "49;50;68"
 
@@ -1499,13 +1663,13 @@ func TestClearsByHowManyRows(t *testing.T) {
 	span := game.ClearTime(4) - game.Settle - game.Flash
 	g.Advance(game.Flash + span/4)
 	for _, y := range []int{game.Rows - 1, game.Rows - 4} {
-		if r := tt.gameP.Body.Draw(78, 27, true)[1+y]; glyphs(r, x0, x1) != strings.Repeat(broken[0], game.Cols) || !strings.Contains(r, white) {
+		if r := tt.gameP.Body.Draw(55, 27, true)[2+y]; glyphs(r, x0, x1) != strings.Repeat(broken[0], game.Cols) || !strings.Contains(r, white) {
 			t.Fatalf("four rows do not all break to grains at once, in white: %q", r)
 		}
 	}
 	g.Advance(span / 4)
 	for _, y := range []int{game.Rows - 1, game.Rows - 4} {
-		if r := tt.gameP.Body.Draw(78, 27, true)[1+y]; glyphs(r, x0, x1) != strings.Repeat(broken[1], game.Cols) || goesRight(r) {
+		if r := tt.gameP.Body.Draw(55, 27, true)[2+y]; glyphs(r, x0, x1) != strings.Repeat(broken[1], game.Cols) || goesRight(r) {
 			t.Fatalf("four rows do not all go to dust next, where they are: %q", r)
 		}
 	}
@@ -1519,13 +1683,13 @@ func TestTheHintIsALighterGreyAtEveryLevelWhileOn(t *testing.T) {
 	tt, d := open(t, 80, 32)
 	play(d)
 	tok := regexp.MustCompile("\x1b\\[[0-9;]*m|.")
-	x0, x1, _ := fieldAt(78, 27)
+	x0, x1, _ := fieldAt(55, 27)
 	// hinted says whether row y of the field has a block in the hint's
 	// grey, in the field of PLAYGROUND's body (the boxes beside it have
 	// titles in that grey).
 	hinted := func(y int) bool {
 		fg, col := "", 0
-		for _, m := range tok.FindAllString(tt.gameP.Body.Draw(78, 27, true)[1+y], -1) {
+		for _, m := range tok.FindAllString(tt.gameP.Body.Draw(55, 27, true)[2+y], -1) {
 			if m[0] == 0x1b {
 				if strings.Contains(m, "38;2;") {
 					fg = m
