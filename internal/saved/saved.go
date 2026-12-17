@@ -37,6 +37,11 @@ type Game struct {
 // own (v0.2.0 and before, whose files do not say): v0.2.0's twenty.
 const OldPerLevel = 20
 
+// OldRows are the rows of the stack of a game saved while the well was 24
+// rows high (v0.3.2 and before): the top ones are cut, a misfit for each
+// that had a block.
+const OldRows = 24
+
 // file is a game saved as written: the stack a row a line, top first, a
 // block its piece's letter (game.Letters: I O T S Z J L), # a block whose
 // piece is not known (game.Kept: saved by v0.1.0, which kept no colours),
@@ -57,7 +62,8 @@ func Path() string { return filepath.Join(filepath.Dir(scores.Path()), "game.yam
 // read is an error (tdp E3). A value tetru can't use is not (tdp E3, a value
 // that does not fit): its default is used, a misfit saying which: OldPerLevel
 // rows a level, level 1, no rows, no points, the clears not known, a stack
-// row empty, the stack empty when it has not game.Rows rows. What the file
+// row empty, the stack empty when it has not game.Rows rows (OldRows: the
+// top ones cut). What the file
 // does not say is its default too, a misfit for none. Save writes the game
 // so read.
 func Read(path string) (*Game, []terminu.Misfit, error) {
@@ -105,7 +111,16 @@ func Read(path string) (*Game, []terminu.Misfit, error) {
 	}
 	empty := strings.Repeat(string(mark(0)), game.Cols)
 	var rows []string
-	if err := f.Stack.Decode(&rows); err != nil || len(rows) != game.Rows {
+	err = f.Stack.Decode(&rows)
+	if err == nil && len(rows) == OldRows {
+		for y, row := range rows[:OldRows-game.Rows] {
+			if strings.Trim(row, string(mark(0))) != "" {
+				misfits = append(misfits, terminu.Misfit{Key: "stack row " + strconv.Itoa(y+1), Was: row})
+			}
+		}
+		rows = rows[OldRows-game.Rows:]
+	}
+	if err != nil || len(rows) != game.Rows {
 		was := scores.Text(&f.Stack)
 		if err == nil {
 			was = strconv.Itoa(len(rows)) + " rows"

@@ -70,6 +70,16 @@ func turnable(tt *Tetru, d *tdptest.Driver) {
 // row is the screen's row i.
 func row(d *tdptest.Driver, i int) string { return d.Screen()[i] }
 
+// clearsAt is the screen row of the clears over the field, -1 for none.
+func clearsAt(d *tdptest.Driver) int {
+	for i, r := range d.Screen() {
+		if strings.Contains(r, "┃ ▰▱▱▱ ") || strings.Contains(r, "┃▰▱▱▱ ") {
+			return i
+		}
+	}
+	return -1
+}
+
 // topOut drops pieces in the middle till the stack reaches the top.
 func topOut(t *testing.T, tt *Tetru, d *tdptest.Driver) {
 	t.Helper()
@@ -130,7 +140,7 @@ func TestTetruScreen(t *testing.T) {
 			t.Fatal("a sign for each piece to come, no INFO or KEYS, or a sign numbered")
 		}
 		// The clears on PLAYGROUND's first row, a cell in (user, 2026-12-17).
-		if r := row(d, 3); !strings.HasPrefix(r, "┃ ▰▱▱▱ 0   ▰▰▱▱ 0   ▰▰▰▱ 0   ▰▰▰▰ 0 ") {
+		if r := row(d, clearsAt(d)); !strings.HasPrefix(r, "┃ ▰▱▱▱ 0   ▰▰▱▱ 0   ▰▰▰▱ 0   ▰▰▰▰ 0 ") {
 			t.Fatalf("the clears are not over the field: %q", r)
 		}
 		// The signs as wide however wide the screen (user, 2026-11-12).
@@ -245,11 +255,11 @@ func TestNarrowDrawsPlaygroundAlone(t *testing.T) {
 	}
 }
 
-// The least size is a row lower, the clears out of INFO (user,
-// 2026-12-17: a MacBook's terminal 29 rows under tmux was too low).
+// The least size is 29 rows: the clears out of INFO, the well 22 rows
+// (user, 2026-12-17: a MacBook's terminal 29 rows under tmux was too low).
 func TestLeastSizeIsTheGameAlone(t *testing.T) {
-	if minW != 42 || minH != 31 {
-		t.Fatalf("the least size %d×%d, not 42×31", minW, minH)
+	if minW != 42 || minH != 29 {
+		t.Fatalf("the least size %d×%d, not 42×29", minW, minH)
 	}
 	_, d := open(t, minW, minH)
 	if d.Has("needs a terminal") {
@@ -262,7 +272,7 @@ func TestLeastSizeIsTheGameAlone(t *testing.T) {
 		t.Fatalf("narrow, at the least size, %d pixels, not all of the field and the box", got)
 	}
 	d.Resize(minW-1, minH)
-	if !d.Has("needs a terminal of at least 42×31") {
+	if !d.Has("needs a terminal of at least 42×29") {
 		t.Fatal("no size message under the least size")
 	}
 	d.Resize(narrowBelow, minH)
@@ -272,9 +282,9 @@ func TestLeastSizeIsTheGameAlone(t *testing.T) {
 }
 
 func TestPictureGrowsTwiceOnALargeTerminal(t *testing.T) {
-	_, d := open(t, 150, 56)
-	if r := screenLayout(150, 53); scale(r[0].W-2, r[0].H-2) != 2 || r[1].W != 2*2*boxW+2 || widest(d) != 2*(fieldW+boxW) {
-		t.Fatalf("150×56: the signs %d wide, %d pixels a row", r[1].W, widest(d))
+	_, d := open(t, 150, 51)
+	if r := screenLayout(150, 48); scale(r[0].W-2, r[0].H-2) != 2 || r[1].W != 2*2*boxW+2 || widest(d) != 2*(fieldW+boxW) {
+		t.Fatalf("150×51: the signs %d wide, %d pixels a row", r[1].W, widest(d))
 	}
 	at := func(s string) int {
 		for i, r := range d.Screen() {
@@ -287,9 +297,9 @@ func TestPictureGrowsTwiceOnALargeTerminal(t *testing.T) {
 	if got := at("INFO") - at("NEXT"); got != 2*boxH+2 {
 		t.Fatalf("NEXT is %d high, not twice", got)
 	}
-	d.Resize(150, 54)
+	d.Resize(150, 50)
 	if strings.Count(strings.Join(d.Screen(), ""), pixelGlyph) != fieldW*sceneH+boxW*boxH {
-		t.Fatal("150×54, too low for twice: the pixels not each drawn once")
+		t.Fatal("150×50, too low for twice: the pixels not each drawn once")
 	}
 }
 
@@ -339,23 +349,23 @@ func TestTheClearsOverTheField(t *testing.T) {
 	play(d)
 	clearOf(t, tt, 2)
 	d.Advance(game.ClearTime(2))
-	if !d.Has("Lines: 2") || !strings.HasPrefix(row(d, 3), "┃ ▰▱▱▱ 0   ▰▰▱▱ 1   ▰▰▰▱ 0   ▰▰▰▰ 0 ") {
-		t.Fatalf("the clears not followed: %q", row(d, 3))
+	if !d.Has("Lines: 2") || !strings.HasPrefix(row(d, clearsAt(d)), "┃ ▰▱▱▱ 0   ▰▰▱▱ 1   ▰▰▰▱ 0   ▰▰▰▰ 0 ") {
+		t.Fatalf("the clears not followed: %q", row(d, clearsAt(d)))
 	}
 	// The counts but the last a fixed width: an icon stays where it is as
 	// the count before it grows (tdp L2).
-	col := func(s string) int { r, _, _ := strings.Cut(row(d, 3), s); return terminu.Width(r) }
+	col := func(s string) int { r, _, _ := strings.Cut(row(d, clearsAt(d)), s); return terminu.Width(r) }
 	before := col("▰▰▰▰")
 	tt.g.Clears = [4]int{12, 3, 100, 4}
 	d.Advance(frame)
-	if !strings.HasPrefix(row(d, 3), "┃ ▰▱▱▱ 12  ▰▰▱▱ 3   ▰▰▰▱ 100 ▰▰▰▰ 4 ") || col("▰▰▰▰") != before {
-		t.Fatalf("each clear's count not in its place: %q", row(d, 3))
+	if !strings.HasPrefix(row(d, clearsAt(d)), "┃ ▰▱▱▱ 12  ▰▰▱▱ 3   ▰▰▰▱ 100 ▰▰▰▰ 4 ") || col("▰▰▰▰") != before {
+		t.Fatalf("each clear's count not in its place: %q", row(d, clearsAt(d)))
 	}
 	// Three figures each fit at 60 columns, the cell before the first
 	// given up.
 	tt.g.Clears = [4]int{123, 456, 789, 100}
 	d.Advance(frame)
-	if r := row(d, 3); !strings.HasPrefix(r, "┃▰▱▱▱ 123 ▰▰▱▱ 456 ▰▰▰▱ 789 ▰▰▰▰ 100┃") {
+	if r := row(d, clearsAt(d)); !strings.HasPrefix(r, "┃▰▱▱▱ 123 ▰▰▱▱ 456 ▰▰▰▱ 789 ▰▰▰▰ 100┃") {
 		t.Fatalf("three figures each cut at 60 columns: %q", r)
 	}
 }
@@ -1040,10 +1050,11 @@ func TestOneRowFlashesFadesThenTheStackComesDown(t *testing.T) {
 	}
 	// At 60 × 32 PLAYGROUND's body is 35 × 27, the field 24 columns in its
 	// middle: at column 5 of the body, screen column 6; row y of it, under
-	// the clears and a line, on screen row 5 + y.
+	// the clears and a line, both a line under the body's top, on screen
+	// row 6 + y.
 	y := game.Rows - 1
 	first := func() int {
-		r := []rune(row(d, 5+y))
+		r := []rune(row(d, 6+y))
 		for i, c := range r {
 			if string(c) == pixelGlyph {
 				return terminu.Width(string(r[:i]))
@@ -1056,7 +1067,7 @@ func TestOneRowFlashesFadesThenTheStackComesDown(t *testing.T) {
 	}
 	// has says whether the row going is drawn in one of colours.
 	has := func(colours ...string) bool {
-		r := tt.gameP.Body.Draw(35, 27, true)[2+y]
+		r := tt.gameP.Body.Draw(35, 24, true)[2+y]
 		for _, c := range colours {
 			if strings.Contains(r, c) {
 				return true
@@ -1595,8 +1606,8 @@ func TestClearsByHowManyRows(t *testing.T) {
 	tt, _ := open(t, 80, 32)
 	// At 80 × 32 PLAYGROUND's body is 55 × 27, the field under the clears
 	// and a line.
-	x0, x1, fw := fieldAt(55, 27)
-	bottom := func() string { return tt.gameP.Body.Draw(55, 27, true)[2+game.Rows-1] }
+	x0, x1, fw := fieldAt(55, 24)
+	bottom := func() string { return tt.gameP.Body.Draw(55, 24, true)[2+game.Rows-1] }
 	plain := regexp.MustCompile("\x1b\\[[0-9;]*m")
 	const white, ground = "255;255;255", "49;50;68"
 
@@ -1663,13 +1674,13 @@ func TestClearsByHowManyRows(t *testing.T) {
 	span := game.ClearTime(4) - game.Settle - game.Flash
 	g.Advance(game.Flash + span/4)
 	for _, y := range []int{game.Rows - 1, game.Rows - 4} {
-		if r := tt.gameP.Body.Draw(55, 27, true)[2+y]; glyphs(r, x0, x1) != strings.Repeat(broken[0], game.Cols) || !strings.Contains(r, white) {
+		if r := tt.gameP.Body.Draw(55, 24, true)[2+y]; glyphs(r, x0, x1) != strings.Repeat(broken[0], game.Cols) || !strings.Contains(r, white) {
 			t.Fatalf("four rows do not all break to grains at once, in white: %q", r)
 		}
 	}
 	g.Advance(span / 4)
 	for _, y := range []int{game.Rows - 1, game.Rows - 4} {
-		if r := tt.gameP.Body.Draw(55, 27, true)[2+y]; glyphs(r, x0, x1) != strings.Repeat(broken[1], game.Cols) || goesRight(r) {
+		if r := tt.gameP.Body.Draw(55, 24, true)[2+y]; glyphs(r, x0, x1) != strings.Repeat(broken[1], game.Cols) || goesRight(r) {
 			t.Fatalf("four rows do not all go to dust next, where they are: %q", r)
 		}
 	}
@@ -1683,13 +1694,13 @@ func TestTheHintIsALighterGreyAtEveryLevelWhileOn(t *testing.T) {
 	tt, d := open(t, 80, 32)
 	play(d)
 	tok := regexp.MustCompile("\x1b\\[[0-9;]*m|.")
-	x0, x1, _ := fieldAt(55, 27)
+	x0, x1, _ := fieldAt(55, 24)
 	// hinted says whether row y of the field has a block in the hint's
 	// grey, in the field of PLAYGROUND's body (the boxes beside it have
 	// titles in that grey).
 	hinted := func(y int) bool {
 		fg, col := "", 0
-		for _, m := range tok.FindAllString(tt.gameP.Body.Draw(55, 27, true)[2+y], -1) {
+		for _, m := range tok.FindAllString(tt.gameP.Body.Draw(55, 24, true)[2+y], -1) {
 			if m[0] == 0x1b {
 				if strings.Contains(m, "38;2;") {
 					fg = m

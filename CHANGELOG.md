@@ -4,9 +4,10 @@ Each release names the version of terminu design (tdp) it follows.
 
 ## Unreleased
 
-- tetru fits a terminal one row lower: 42 × 31. The clears are out of INFO, on one line over the well, each a bar of
-  four with as many lit as rows went at once (`▰▱▱▱` to `▰▰▰▰`) and its count; narrow too. Rank heads their columns
-  with the same bars.
+- tetru fits a terminal 29 rows high: 42 × 29. The well is 22 rows deep, not 24; a game kept going by v0.3.2 or
+  before goes on with its top two rows cut. The clears are out of INFO, on one line over the well, each a bar of four
+  with as many lit as rows went at once (`▰▱▱▱` to `▰▰▰▰`) and its count; narrow too. Rank heads their columns with
+  the same bars.
 - NEXT, INFO and KEYS are signs beside the well, out of PLAYGROUND; INFO has the level, the lines and the score.
 - On the Tetru screen `>` `<` `+` `-` move the line between the well and the signs, kept for that terminal size in
   `state.yaml` beside the settings (`TETRU__STATE` to move it); `=` puts it back.

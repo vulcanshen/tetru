@@ -9,7 +9,7 @@
 
 **A falling-block game for the terminal.**
 
-Pieces of four blocks fall into a well twelve blocks wide and twenty-four deep; move and turn them as they fall, and
+Pieces of four blocks fall into a well twelve blocks wide and twenty-two deep; move and turn them as they fall, and
 fill rows from wall to wall to clear them. Every ten rows is a level, or as many as you set, and every level falls faster, up to the fifteenth. tetru keeps the best twenty scores
 with the player's name and the time, and ranks them, the best first.
 
@@ -45,7 +45,7 @@ with the player's name and the time, and ranks them, the best first.
 - macOS, Linux (WSL too) or Windows. On Windows, Windows Terminal: the old console has no truecolor.
 - A [Nerd Font](https://www.nerdfonts.com) terminal profile: the blocks and the frames are Nerd Font glyphs.
 - A truecolor (24-bit) terminal: the faded colours and the layer colours cannot be told apart in 256 colours.
-- A terminal at least 42 columns wide and 31 rows high. Under 60 columns the well shows alone, the level, the rows and
+- A terminal at least 42 columns wide and 29 rows high. Under 60 columns the well shows alone, the level, the rows and
   the score over it; from 60 on, the next piece, INFO and KEYS show beside it. In a
   smaller one tetru shows only its name, the size it needs and how to quit, and comes back as it was once the terminal
   grows: the game waits meanwhile.

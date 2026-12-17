@@ -14,8 +14,10 @@ import (
 )
 
 const (
-	// Cols and Rows are the field, in blocks.
-	Cols, Rows = 12, 24
+	// Cols and Rows are the field, in blocks (user, 2026-12-17: 22 rows, so
+	// that tetru fits a terminal 29 rows high, a MacBook's under tmux;
+	// 2026-11-11: 24).
+	Cols, Rows = 12, 22
 	// Queue is how many pieces to come are shown (user, 2026-11-16: one;
 	// 2026-11-11: Next 1 and Next 2).
 	Queue = 1

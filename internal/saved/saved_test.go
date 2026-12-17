@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
@@ -84,7 +85,7 @@ func TestSaveReadRemove(t *testing.T) {
 func TestReadAGameOfV010(t *testing.T) {
 	// v0.1.0 kept where the blocks were, no colours: # each.
 	path := filepath.Join(t.TempDir(), "game.yaml")
-	body := "level: 2\nlines: 25\nscore: 900\nstack:\n" + strings.Repeat("  - \"............\"\n", game.Rows-1) + "  - \"##.........#\"\n"
+	body := "level: 2\nlines: 25\nscore: 900\nstack:\n" + strings.Repeat("  - \"............\"\n", OldRows-1) + "  - \"##.........#\"\n"
 	os.WriteFile(path, []byte(body), 0o644)
 	g, misfits, err := Read(path)
 	if err != nil || misfits != nil || g.Stack[game.Rows-1][0] != game.Kept || g.Stack[game.Rows-1][2] != 0 || g.Stack[game.Rows-1][game.Cols-1] != game.Kept {
@@ -97,6 +98,33 @@ func TestReadAGameOfV010(t *testing.T) {
 	// Nor, till v0.3.1, the clears: not known.
 	if g.Clears != nil {
 		t.Fatalf("a game saved without its clears has %v", *g.Clears)
+	}
+}
+
+// A game saved while the well was 24 rows high (v0.3.2 and before) goes on
+// in the 22 rows, its top two cut; a block in them is a misfit, its row gone
+// (user, 2026-12-17).
+func TestReadAGameOfTheTallWell(t *testing.T) {
+	if game.Rows != 22 || OldRows != 24 {
+		t.Fatalf("the well %d rows, the old %d", game.Rows, OldRows)
+	}
+	path := filepath.Join(t.TempDir(), "game.yaml")
+	body := "level: 2\nlines: 25\nscore: 900\nclears: [5, 3, 2, 1]\nlines_per_level: 10\nstack:\n  - \".....T......\"\n" +
+		strings.Repeat("  - \"............\"\n", OldRows-3) + "  - \"L...........\"\n  - \"IIIIOO.SSZZJ\"\n"
+	os.WriteFile(path, []byte(body), 0o644)
+	g, misfits, err := Read(path)
+	if err != nil || !slices.Equal(misfits, []terminu.Misfit{{Key: "stack row 1", Was: ".....T......"}}) {
+		t.Fatalf("%v, %v", misfits, err)
+	}
+	if g.Stack[game.Rows-2][0] != cell('L') || g.Stack[game.Rows-1][6] != 0 || g.Stack[0][5] != 0 || g.Level != 2 {
+		t.Fatalf("the stack not the bottom 22 rows: %v", g.Stack)
+	}
+	// Written again, 22 rows.
+	if err := Save(path, *g); err != nil {
+		t.Fatal(err)
+	}
+	if g2, misfits, err := Read(path); err != nil || misfits != nil || g2.Stack != g.Stack {
+		t.Fatalf("read back %v %v", misfits, err)
 	}
 }
 
