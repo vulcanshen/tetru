@@ -2,6 +2,22 @@
 
 Each release names the version of terminu design (tdp) it follows.
 
+## v0.4.0 — tdp v1.3.9
+
+- tetru fits a terminal 29 rows high: 42 × 29. The well is 22 rows deep, not 24; a game kept going by v0.3.2 or
+  before goes on with its top two rows cut. The clears are out of INFO, on one line over the well, each a bar of four
+  with as many lit as rows went at once (`▰▱▱▱` to `▰▰▰▰`) and its count; narrow too. Rank heads their columns with
+  the same bars.
+- NEXT, INFO and KEYS are signs beside the well, out of PLAYGROUND; INFO has the level, the lines and the score.
+- On the Tetru screen `>` `<` `+` `-` move the line between the well and the signs, kept for that terminal size in
+  `state.yaml` beside the settings (`TETRU__STATE` to move it); `=` puts it back.
+- A value in a file that tetru can't use no longer asks to move the whole file aside: tetru keeps a copy
+  (`config.yaml.bak`, …), writes the file again with that value back to its default, and says so in a toast and in the
+  App Log. A key tetru does not read stays, and the App Log names it at each start.
+- End game is `e`, not `x`.
+- `tetru update` updates tetru the way it was installed.
+- Built with terminu-go v1.3.12.
+
 ## v0.4.0-beta.1 — tdp v1.3.9
 
 - tetru fits a terminal 29 rows high: 42 × 29. The well is 22 rows deep, not 24; a game kept going by v0.3.2 or
