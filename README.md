@@ -18,8 +18,8 @@ with the player's name and the time, and ranks them, the best first.
 ## Features
 
 - **Drawn as locku's falling blocks**: the same square pixels and colours. The well at the left, and over it, on one
-  line, how many times one, two, three or four rows went at once, each a bar of four with as many lit (`▰▱▱▱` to
-  `▰▰▰▰`); at its right the next piece, INFO with the level, the rows and the score, and KEYS with the keys to play
+  line, how many times one, two, three or four rows went at once, each a bar of four with as many lit (`▪▫▫▫` to
+  `▪▪▪▪`); at its right the next piece, INFO with the level, the rows and the score, and KEYS with the keys to play
   with.
 - **Your keys**: every key you play with can be changed on the Settings screen, `Space` too for a turn or the drop;
   `Esc` (pause) stays as it is.

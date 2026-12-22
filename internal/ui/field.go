@@ -450,15 +450,17 @@ func (t *Tetru) statsRow() string {
 }
 
 // clearIcons are the clears, one, two, three and four rows at once: a bar
-// of four cells, as many lit (user, 2026-12-17: ▰ and ▱ in place of
-// Single, Double, Triple and Quad, over the field and on Rank).
-var clearIcons = [4]string{"▰▱▱▱", "▰▰▱▱", "▰▰▰▱", "▰▰▰▰"}
+// of four cells, as many lit (user, 2026-12-17: in place of Single,
+// Double, Triple and Quad, over the field and on Rank; 2026-12-22: ▪ and
+// ▫, not ▰ and ▱, which the Nerd Fonts lack: a terminal took them from
+// two other fonts, at two heights).
+var clearIcons = [4]string{"▪▫▫▫", "▪▪▫▫", "▪▪▪▫", "▪▪▪▪"}
 
 // clearIcon is clear i's icon in colours: the cells lit gold, as the last
 // level's figures, the rest in Surface2, a frame's, the ground's too dark
 // for a cell drawn as a line.
 func clearIcon(i int) string {
-	return terminu.Fg(inks[inkGold]).Render(strings.Repeat("▰", i+1)) + terminu.Fg(terminu.Surface2).Render(strings.Repeat("▱", 3-i))
+	return terminu.Fg(inks[inkGold]).Render(strings.Repeat("▪", i+1)) + terminu.Fg(terminu.Surface2).Render(strings.Repeat("▫", 3-i))
 }
 
 // clearsRow is the clears on a line over the field (user, 2026-12-17: a

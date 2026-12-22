@@ -17,8 +17,9 @@ import (
 // where the terminal is narrow). 1 to 9, then 10 to 15 where the sides
 // have room for two figures, A to F where they have not (user, 2026-11-13:
 // fifteen levels, wide 10 to 15, narrow A to F; A to F everywhere was a
-// misreading), four of the field's rows clear of its top and its foot
-// (user, 2026-11-13: too high, two rows clear). It lights up from its foot
+// misreading), three of the field's rows clear of its top and its foot
+// (user, 2026-12-22: smaller once the field was 22 rows, four clear, 10
+// lines high, not 15; 2026-11-13: too high, two rows clear). It lights up from its foot
 // as the level's rows are cleared, Lavender over the ground, and over what
 // is lit waves go up from its foot, one after another, their front in the
 // colour two thirds of the way to the ground and the rows under it lighter
@@ -101,7 +102,7 @@ func two(level int) (rows [5]string) {
 }
 
 // place places level's figure in r: sy as many lines as five fit in the
-// field's height short of four of its rows over them and four under them,
+// field's height short of three of its rows over them and three under them,
 // sx as many glyphs as fit at the narrower side with a glyph to spare, at
 // most sy; a glyph or more from the field, the same on both sides, in the
 // middle of the field's height. Past 9, two figures where 10, as wide as
@@ -109,7 +110,7 @@ func two(level int) (rows [5]string) {
 // 10's, else its letter: at a width 10 to 15 are all figures or all
 // letters (user, 2026-11-13: narrow, 11 was 11 and 12 C, 11 the narrower).
 func (r room) place(level int) figure {
-	pad := 4 * r.H / sceneH
+	pad := 3 * r.H / sceneH
 	f := figure{rows: font[level-1], sy: (r.H - 2*pad) / 5}
 	f.sx = min(f.sy, (min(r.L, r.R)-1)/len(f.rows[0]))
 	if level >= 10 {

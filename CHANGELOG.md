@@ -2,6 +2,13 @@
 
 Each release names the version of terminu design (tdp) it follows.
 
+## Unreleased
+
+- The clears' bars line up: `▪▫▫▫` to `▪▪▪▪`, not `▰▱▱▱` to `▰▰▰▰`. Nerd Fonts don't have `▰` and `▱`, so a
+  terminal took them from two other fonts and drew them at two heights.
+- The level at the sides of the well is as big as before the well lost two rows: 15 lines high, 30 at twice the size,
+  not 10 and 25.
+
 ## v0.4.0 — tdp v1.3.9
 
 - tetru fits a terminal 29 rows high: 42 × 29. The well is 22 rows deep, not 24; a game kept going by v0.3.2 or

@@ -73,7 +73,7 @@ func row(d *tdptest.Driver, i int) string { return d.Screen()[i] }
 // clearsAt is the screen row of the clears over the field, -1 for none.
 func clearsAt(d *tdptest.Driver) int {
 	for i, r := range d.Screen() {
-		if strings.Contains(r, "┃ ▰▱▱▱ ") || strings.Contains(r, "┃▰▱▱▱ ") {
+		if strings.Contains(r, "┃ ▪▫▫▫ ") || strings.Contains(r, "┃▪▫▫▫ ") {
 			return i
 		}
 	}
@@ -140,7 +140,7 @@ func TestTetruScreen(t *testing.T) {
 			t.Fatal("a sign for each piece to come, no INFO or KEYS, or a sign numbered")
 		}
 		// The clears on PLAYGROUND's first row, a cell in (user, 2026-12-17).
-		if r := row(d, clearsAt(d)); !strings.HasPrefix(r, "┃ ▰▱▱▱ 0   ▰▰▱▱ 0   ▰▰▰▱ 0   ▰▰▰▰ 0 ") {
+		if r := row(d, clearsAt(d)); !strings.HasPrefix(r, "┃ ▪▫▫▫ 0   ▪▪▫▫ 0   ▪▪▪▫ 0   ▪▪▪▪ 0 ") {
 			t.Fatalf("the clears are not over the field: %q", r)
 		}
 		// The signs as wide however wide the screen (user, 2026-11-12).
@@ -243,7 +243,7 @@ func TestNarrowDrawsPlaygroundAlone(t *testing.T) {
 	// (user, 2026-12-17: on a line, never hidden).
 	at := -1
 	for i, r := range d.Screen() {
-		if strings.Contains(r, "┃ ▰▱▱▱ 0   ▰▰▱▱ 0   ▰▰▰▱ 0   ▰▰▰▰ 0 ") {
+		if strings.Contains(r, "┃ ▪▫▫▫ 0   ▪▪▫▫ 0   ▪▪▪▫ 0   ▪▪▪▪ 0 ") {
 			at = i
 		}
 	}
@@ -327,7 +327,7 @@ func TestStatsInInfo(t *testing.T) {
 
 // The clears are a row over the field, an icon and a count each; INFO has
 // the level, the rows and the score, a line each, at 60 × 32 with KEYS
-// whole under it (user, 2026-12-17: the clears out of INFO, ▰ and ▱ in
+// whole under it (user, 2026-12-17: the clears out of INFO, ▪ and ▫ in
 // place of Single, Double, Triple, Quad).
 func TestTheClearsOverTheField(t *testing.T) {
 	tt, d := open(t, 60, 32)
@@ -349,23 +349,23 @@ func TestTheClearsOverTheField(t *testing.T) {
 	play(d)
 	clearOf(t, tt, 2)
 	d.Advance(game.ClearTime(2))
-	if !d.Has("Lines: 2") || !strings.HasPrefix(row(d, clearsAt(d)), "┃ ▰▱▱▱ 0   ▰▰▱▱ 1   ▰▰▰▱ 0   ▰▰▰▰ 0 ") {
+	if !d.Has("Lines: 2") || !strings.HasPrefix(row(d, clearsAt(d)), "┃ ▪▫▫▫ 0   ▪▪▫▫ 1   ▪▪▪▫ 0   ▪▪▪▪ 0 ") {
 		t.Fatalf("the clears not followed: %q", row(d, clearsAt(d)))
 	}
 	// The counts but the last a fixed width: an icon stays where it is as
 	// the count before it grows (tdp L2).
 	col := func(s string) int { r, _, _ := strings.Cut(row(d, clearsAt(d)), s); return terminu.Width(r) }
-	before := col("▰▰▰▰")
+	before := col("▪▪▪▪")
 	tt.g.Clears = [4]int{12, 3, 100, 4}
 	d.Advance(frame)
-	if !strings.HasPrefix(row(d, clearsAt(d)), "┃ ▰▱▱▱ 12  ▰▰▱▱ 3   ▰▰▰▱ 100 ▰▰▰▰ 4 ") || col("▰▰▰▰") != before {
+	if !strings.HasPrefix(row(d, clearsAt(d)), "┃ ▪▫▫▫ 12  ▪▪▫▫ 3   ▪▪▪▫ 100 ▪▪▪▪ 4 ") || col("▪▪▪▪") != before {
 		t.Fatalf("each clear's count not in its place: %q", row(d, clearsAt(d)))
 	}
 	// Three figures each fit at 60 columns, the cell before the first
 	// given up.
 	tt.g.Clears = [4]int{123, 456, 789, 100}
 	d.Advance(frame)
-	if r := row(d, clearsAt(d)); !strings.HasPrefix(r, "┃▰▱▱▱ 123 ▰▰▱▱ 456 ▰▰▰▱ 789 ▰▰▰▰ 100┃") {
+	if r := row(d, clearsAt(d)); !strings.HasPrefix(r, "┃▪▫▫▫ 123 ▪▪▫▫ 456 ▪▪▪▫ 789 ▪▪▪▪ 100┃") {
 		t.Fatalf("three figures each cut at 60 columns: %q", r)
 	}
 }
@@ -1201,7 +1201,7 @@ func TestQuitKeepsTheGameAndTheNextStartGoesOn(t *testing.T) {
 	if g.Cell(0, game.Rows-1) != 4 || g.Cell(1, game.Rows-1) != 5 || g.Cell(2, game.Rows-1) != 0 {
 		t.Fatal("the stack saved is not back, each block its piece's")
 	}
-	if !g.Counted || g.Clears != [4]int{3, 1, 0, 0} || !d.Has("▰▱▱▱ 3   ▰▰▱▱ 1   ▰▰▰▱ 0   ▰▰▰▰ 0") {
+	if !g.Counted || g.Clears != [4]int{3, 1, 0, 0} || !d.Has("▪▫▫▫ 3   ▪▪▫▫ 1   ▪▪▪▫ 0   ▪▪▪▪ 0") {
 		t.Fatalf("the clears saved are not back: %v, counted %v", g.Clears, g.Counted)
 	}
 	// The colours back as they were (user, 2026-11-13).
@@ -1238,7 +1238,7 @@ func TestAGameSavedWithNoClearsHasThemNotKnown(t *testing.T) {
 	}
 	tt := NewTetru()
 	d := tdptest.Start(t, tt.App, 60, 32)
-	if tt.g == nil || tt.g.Counted || !d.Has("Lines: 25") || !d.Has("▰▱▱▱ -   ▰▰▱▱ -   ▰▰▰▱ -   ▰▰▰▰ -") {
+	if tt.g == nil || tt.g.Counted || !d.Has("Lines: 25") || !d.Has("▪▫▫▫ -   ▪▪▫▫ -   ▪▪▪▫ -   ▪▪▪▪ -") {
 		t.Fatal("a game saved with no clears is not taken up with them not known")
 	}
 	d.Press("e")
@@ -1273,7 +1273,7 @@ func TestRankHasTheRowsAndTheClears(t *testing.T) {
 	tt := NewTetru()
 	d := tdptest.Start(t, tt.App, 60, 32)
 	d.Press("R")
-	head := regexp.MustCompile(`#\s+NAME\s+SCORE\s+LINES\s+▰▱▱▱\s+▰▰▱▱\s+▰▰▰▱\s+▰▰▰▰\s`)
+	head := regexp.MustCompile(`#\s+NAME\s+SCORE\s+LINES\s+▪▫▫▫\s+▪▪▫▫\s+▪▪▪▫\s+▪▪▪▪\s`)
 	if r := row(d, 3); !head.MatchString(r) || strings.Contains(r, "TIME") {
 		t.Fatalf("at 60 columns the header is %q", r)
 	}
@@ -1289,7 +1289,7 @@ func TestRankHasTheRowsAndTheClears(t *testing.T) {
 	}
 	// Narrower still, the clears go, the most common first, the rows last.
 	d.Resize(48, 32)
-	if r := row(d, 3); !strings.Contains(r, "LINES") || strings.Contains(r, "▰▱▱▱") || !strings.Contains(r, "▰▰▰▰") {
+	if r := row(d, 3); !strings.Contains(r, "LINES") || strings.Contains(r, "▪▫▫▫") || !strings.Contains(r, "▪▪▪▪") {
 		t.Fatalf("at 48 columns the header is %q", r)
 	}
 }

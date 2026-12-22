@@ -121,10 +121,10 @@ func TestTheLevelIsBigAtTheSides(t *testing.T) {
 	play(d)
 	d.Advance(sweepTime)
 	for _, c := range []struct{ w, h, sx, sy int }{
-		{120, 40, 2, 2},
+		{120, 40, 3, 3},
 		// Narrow, as high as wide (user, 2026-11-13: bigger narrow).
-		{70, 32, 1, 2},
-		{150, 56, 5, 5},
+		{70, 32, 1, 3},
+		{150, 56, 5, 6},
 	} {
 		d.Resize(c.w, c.h)
 		r := roomAt(c.w, c.h)
@@ -133,10 +133,11 @@ func TestTheLevelIsBigAtTheSides(t *testing.T) {
 		if l, rr := atSides(d, c.w, c.h); f.sx != c.sx || f.sy != c.sy || l != lit(f.rows)*f.sx*f.sy || rr != l {
 			t.Fatalf("%d×%d: the 1 is %d and %d glyphs, %d × %d a pixel", c.w, c.h, l, rr, f.sx, f.sy)
 		}
-		// Four of the field's rows clear over them and under them (user,
+		// Three of the field's rows clear over them and under them (user,
+		// 2026-12-22: smaller once the field was 22 rows, four clear;
 		// 2026-11-13: too high, two clear).
-		if f.y0 < 4*k || r.H-f.y0-5*f.sy < 4*k || 5*(f.sy+1) <= r.H-8*k || -f.lu-3*f.sx != f.ru-r.strip || f.ru-r.strip < 1 || f.y0 != (r.H-5*f.sy)/2 {
-			t.Fatalf("%d×%d: the figures are not as high as four rows clear of the field's top and foot let them, as far from it on both sides, in the middle: %+v", c.w, c.h, f)
+		if f.y0 < 3*k || r.H-f.y0-5*f.sy < 3*k || 5*(f.sy+1) <= r.H-6*k || -f.lu-3*f.sx != f.ru-r.strip || f.ru-r.strip < 1 || f.y0 != (r.H-5*f.sy)/2 {
+			t.Fatalf("%d×%d: the figures are not as high as three rows clear of the field's top and foot let them, as far from it on both sides, in the middle: %+v", c.w, c.h, f)
 		}
 	}
 	// 60 columns leave 2 glyphs at either side: no room for 1 and one more.
@@ -173,30 +174,30 @@ func TestTheLevelFillsFromItsFoot(t *testing.T) {
 		}
 		return 5*f.sy - top
 	}
-	// Twenty rows a level (one of Settings'), over 10 lines.
-	if f.sy != 2 {
+	// Twenty rows a level (one of Settings'), over 15 lines.
+	if f.sy != 3 {
 		t.Fatalf("the 1 is %d lines a pixel", f.sy)
 	}
-	for _, c := range []struct{ lines, lit int }{{0, 0}, {3, 2}, {10, 5}, {18, 9}} {
+	for _, c := range []struct{ lines, lit int }{{0, 0}, {3, 2}, {10, 8}, {19, 14}} {
 		g.Lines = c.lines
 		if got := lines(); got != c.lit {
-			t.Fatalf("%d of the level's rows lit %d lines of 10, not %d", c.lines, got, c.lit)
+			t.Fatalf("%d of the level's rows lit %d lines of 15, not %d", c.lines, got, c.lit)
 		}
 	}
 	// The twentieth row: the level up, its clear not over, the 1 is full.
 	g.Lines, g.Level = g.PerLevel, 2
 	if got := lines(); got != 5*f.sy {
-		t.Fatalf("the level up lit %d lines of 10, not all", got)
+		t.Fatalf("the level up lit %d lines of 15, not all", got)
 	}
 	// By the game's own rows a level: five of ten is half.
 	g.PerLevel, g.Lines, g.Level = 10, 5, 1
-	if got := lines(); got != 5 {
-		t.Fatalf("5 rows of 10 lit %d lines of 10, not 5", got)
+	if got := lines(); got != 8 {
+		t.Fatalf("5 rows of 10 lit %d lines of 15, not 8", got)
 	}
 }
 
 func TestTheLevelUpSweepsTheNextIn(t *testing.T) {
-	tt, d := open(t, 150, 51)
+	tt, d := open(t, 120, 40)
 	play(d)
 	d.Advance(sweepTime)
 	g := tt.g
@@ -204,26 +205,26 @@ func TestTheLevelUpSweepsTheNextIn(t *testing.T) {
 	fullFoot(g)
 	p := uint8(g.Cur)
 	d.Press("Enter")
-	r := roomAt(150, 51)
+	r := roomAt(120, 40)
 	one, two := r.place(1), r.place(2)
 	if g.Level != 2 || len(g.Going) != 1 || tt.lv.lv != 1 {
 		t.Fatalf("the twentieth row: level %d, %d rows going, the sides at %d", g.Level, len(g.Going), tt.lv.lv)
 	}
 	tt.lv.wave = 0 // no wave over the figures yet
-	if lineInk(sidesAt(tt, 150, 51), one, 0) != inkLevel {
+	if lineInk(sidesAt(tt, 120, 40), one, 0) != inkLevel {
 		t.Fatal("the 1 is not full as the twentieth row goes")
 	}
 	d.Advance(game.ClearTime(1) + frame)
 	if len(g.Going) != 0 || tt.lv.lv != 2 || tt.lv.from != 1 || tt.lv.at >= sweepTime || tt.lv.by != int(p) {
 		t.Fatalf("the clear over, the 2 does not sweep in, in piece %d's colour: %+v", p, tt.lv)
 	}
-	d.Advance(sweepTime/2 - frame) // the frame after the clear is the sweep's first
+	d.Advance(sweepTime / 2)
 	// Half way: a band across the whole of both sides (user, 2026-11-13:
 	// bigger) in the colour of the piece that cleared the row (user,
 	// 2026-11-13), fading under it, the 2 under that empty, the 1 over it
 	// full.
 	tt.lv.wave = 0
-	sd := sidesAt(tt, 150, 51)
+	sd := sidesAt(tt, 120, 40)
 	band, fading := 0, 0
 	for l := range r.H {
 		switch {
@@ -235,7 +236,7 @@ func TestTheLevelUpSweepsTheNextIn(t *testing.T) {
 	}
 	w, step := r.band()
 	if band != w || fading != 3*step || lineInk(sd, two, 5*two.sy-1) != inkGround || lineInk(sd, one, 0) != inkLevel {
-		t.Fatalf("half way: %d lines in the piece's colour, %d fading; the 2's foot %d, the 1's top %d, at %v", band, fading, lineInk(sd, two, 5*two.sy-1), lineInk(sd, one, 0), tt.lv.at)
+		t.Fatalf("half way: %d lines in the piece's colour, %d fading", band, fading)
 	}
 	// The trail fades as the clear's white does.
 	for f := range 3 {
@@ -252,7 +253,7 @@ func TestTheLevelUpSweepsTheNextIn(t *testing.T) {
 		t.Fatal("the game stopped under the sweep")
 	}
 	d.Advance(sweepTime)
-	sd = sidesAt(tt, 150, 51)
+	sd = sidesAt(tt, 120, 40)
 	for y := range 5 * two.sy {
 		if c := lineInk(sd, two, y); c != inkGround {
 			t.Fatalf("the sweep over, the 2's line %d is %d, not the ground", y, c)
@@ -276,7 +277,7 @@ func waveOver(t *testing.T, tt *Tetru, f figure, lit int, c uint8) (first []time
 	}
 	for at := time.Duration(0); at < 2*waveTime; at += frame / 4 {
 		tt.lv.wave = at % waveTime
-		sd := sidesAt(tt, 150, 51)
+		sd := sidesAt(tt, 120, 40)
 		on, under, seen := 0, uint8(0), map[uint8]bool{}
 		for up := range h {
 			ink := lineInk(sd, f, h-1-up)
@@ -318,11 +319,11 @@ func TestWavesGoUpEveryLevel(t *testing.T) {
 	// (user, 2026-11-13: waves, not a breath; 2026-11-16: the wave's rows
 	// not all one shade, then all of it deeper); what is not lit stays the
 	// ground.
-	tt, d := open(t, 150, 51)
+	tt, d := open(t, 120, 40)
 	play(d)
 	tt.g.Lines = tt.g.PerLevel / 2
 	d.Advance(sweepTime)
-	f := roomAt(150, 51).place(1)
+	f := roomAt(120, 40).place(1)
 	lit := int(math.Round(float64(5*f.sy) / 2))
 	first, times, shades := waveOver(t, tt, f, lit, inkLevel)
 	for up := range lit {
@@ -333,7 +334,7 @@ func TestWavesGoUpEveryLevel(t *testing.T) {
 			t.Fatalf("the wave reached line %d from the foot at %v, no later than the one under it (%v)", up, first[up], first[up-1])
 		}
 	}
-	if f.sy != 5 || shades != 3 {
+	if f.sy != 3 || shades != 3 {
 		t.Fatalf("a wave %d lines high had %d shades at most", f.sy, shades)
 	}
 	if inks[inkLevel+1] != terminu.Hex("#5d6182") || inks[inkLevel+2] != terminu.Hex("#7378a1") || inks[inkLevel+3] != terminu.Hex("#888fc0") {
@@ -342,7 +343,7 @@ func TestWavesGoUpEveryLevel(t *testing.T) {
 	d.Press("Esc")
 	tt.lv.wave = waveTime / 4
 	for y := range lit {
-		if lineInk(sidesAt(tt, 150, 51), f, 5*f.sy-1-y) != inkLevel {
+		if lineInk(sidesAt(tt, 120, 40), f, 5*f.sy-1-y) != inkLevel {
 			t.Fatal("a wave paused")
 		}
 	}
@@ -393,15 +394,15 @@ func TestTheLastLevelIsGold(t *testing.T) {
 	if game.MaxLevel != 15 || font[9] != [5]string{".#.", "#.#", "###", "#.#", "#.#"} || font[14] != [5]string{"###", "#..", "##.", "#..", "#.."} {
 		t.Fatal("the levels are not 1 to F")
 	}
-	if f := roomAt(70, 32).place(game.MaxLevel); f.sx != 1 || f.sy != 2 {
+	if f := roomAt(70, 32).place(game.MaxLevel); f.sx != 1 || f.sy != 3 {
 		t.Fatalf("70×32: F is %d × %d a pixel", f.sx, f.sy)
 	}
-	tt, d := open(t, 150, 51)
+	tt, d := open(t, 120, 40)
 	play(d)
 	g := tt.g
 	g.Level, g.Lines = game.MaxLevel, (game.MaxLevel-1)*g.PerLevel
 	d.Advance(frame + sweepTime)
-	f := roomAt(150, 51).place(game.MaxLevel)
+	f := roomAt(120, 40).place(game.MaxLevel)
 	if tt.lv.lv != game.MaxLevel {
 		t.Fatal("the last level did not sweep in")
 	}
@@ -415,7 +416,7 @@ func TestTheLastLevelIsGold(t *testing.T) {
 	}
 	d.Press("Esc")
 	tt.lv.wave = waveTime / 2
-	if lineInk(sidesAt(tt, 150, 51), f, 5*f.sy/2) != inkGold {
+	if lineInk(sidesAt(tt, 120, 40), f, 5*f.sy/2) != inkGold {
 		t.Fatal("a wave up the F paused")
 	}
 }
