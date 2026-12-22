@@ -2,7 +2,7 @@
 
 Each release names the version of terminu design (tdp) it follows.
 
-## Unreleased
+## v0.4.1 — tdp v1.3.9
 
 - The clears' bars line up: `▪▫▫▫` to `▪▪▪▪`, not `▰▱▱▱` to `▰▰▰▰`. Nerd Fonts don't have `▰` and `▱`, so a
   terminal took them from two other fonts and drew them at two heights.
