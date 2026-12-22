@@ -227,7 +227,7 @@ tasks:
   - id: 14
     spec: 76
     request: '遊戲右下的 panel 分上下兩段：上面 Level、Lines、Score，下面操作方式；不叫 Manual。後來（使用者 2026-11-12）：INFO 裡的 level、lines、score 和下方的 manual 拆成兩個不同 block（之前用 panel 做，為了節省空間才那樣安排）。再後來（使用者 2026-11-16）：INFO 加消除的行數統計，總 Line 數和一次消 1、2、3、4 個 Line 的次數。又後來（使用者 2026-12-17）：Single、Double、Triple、Quad 換成圖示配數量，橫著放在 PLAYGROUND 上方，一列就好；窄版也加；Level、Lines、Score 一樣在右邊說明欄。v0.4.0 之後（使用者 2026-12-22）：消除條數統計的格子歪了'
-    tdp: [tdp P5, tdp F1, tdp M5, tdp components.2, tdp screen.4, tdp menu, tdp panel.16, tdp K11, tdp panel.17, tdp L2]
+    tdp: [tdp P5, tdp F1, tdp M5, tdp components.2, tdp screen.4, tdp menu, tdp panel.16, tdp K11, tdp panel.17, tdp L2, tdp P4]
     remark:
       - 'NEXT 下面是兩塊說明牌（task 15；tdp panel.17），內容 app 可以自行決定（tdp P5、panel.17）：INFO 與 KEYS。三個 NEXT 與 INFO 還是 panel 時擠在一個 panel 裡分兩段、中間一條虛線，後來是 PLAYGROUND 裡自己畫的框，各自一個（使用者 2026-11-12）。名字照使用者說的不用 Manual：玩到哪叫 INFO，怎麼玩叫 KEYS'
       - 'INFO：Level、Lines、Score 一行一個，label Overlay0、值 Lavender（task 1），說明牌的高就是三行。Lines 是總行數'
